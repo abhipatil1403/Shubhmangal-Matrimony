@@ -1,5 +1,7 @@
 # Android design and accessibility
 
+See the [M03 implementation plan](M03-PLAN.md) for scope, founder decisions and acceptance checks.
+
 The approved source assets are the [wordmark](../assets/brand/wordmark.webp) and [app icon](../assets/brand/app-icon.webp). Android packages byte-for-byte copies in `drawable-nodpi`. The welcome screen centres the wordmark and crops only the surrounding raster margin in its display frame. The image has a spoken name and the adjacent localised statement is a semantic heading.
 
 | Proposed colour | Value | Intended use |

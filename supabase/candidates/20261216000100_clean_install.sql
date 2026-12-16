@@ -2,7 +2,7 @@
 -- Never install this baseline on the existing hosted database.
 -- Built from reconciled application definitions, with archived reference seeds.
 -- Supabase supplies Auth, Storage and platform roles; this file adds only app integration.
--- The two billing.store_products constraints are provisional pending hosted evidence.
+-- The founder's narrow hosted metadata check confirmed the billing.store_products constraints.
 BEGIN;
 
 CREATE SCHEMA "billing";
@@ -493,7 +493,7 @@ ALTER TABLE "billing"."refunds" ADD CONSTRAINT "refunds_status_check" CHECK ((st
 
 ALTER TABLE "billing"."store_products" ADD CONSTRAINT "store_products_pkey" PRIMARY KEY (id);
 
--- Archive-derived expectation. Pending narrow hosted confirmation.
+-- The foreign key and the unique constraint and its backing index match the hosted check.
 ALTER TABLE billing.store_products ADD CONSTRAINT store_products_plan_version_id_fkey
     FOREIGN KEY (plan_version_id) REFERENCES billing.plan_versions(id);
 ALTER TABLE billing.store_products ADD CONSTRAINT store_products_provider_product_code_key

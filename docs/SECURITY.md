@@ -27,7 +27,7 @@ The [live preflight](DATABASE.md#hosted-privilege-preflight--16-december-2026) r
 
 ## M02 reconciled security review
 
-The export matched all 24 public RPC definitions and five internal helpers against the archive. No critical finding was confirmed in the available catalog evidence. The [reconciliation report](DATABASE.md#reconciled-founder-export) records the withheld definitions and metadata gaps. Runtime tests use a native PostgreSQL fixture with synthetic Auth and Storage boundaries.
+The export matched all 24 public RPC definitions and five internal helpers against the archive. No critical finding was confirmed in the available catalog evidence. The [reconciliation report](DATABASE.md#reconciled-founder-export) records the confirmed billing definitions and remaining metadata limits. Runtime evidence includes native PostgreSQL concurrency tests and an isolated Supabase stack with managed Auth and Storage schemas.
 
 | Severity | Archive finding | Required work |
 | --- | --- | --- |

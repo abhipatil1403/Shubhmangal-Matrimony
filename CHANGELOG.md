@@ -1,11 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Closed M02 acceptance after confirming the hosted billing constraints and backing index. Finalised the release report and prepared the M03 design-system plan for founder review. Hosted deployment remains pending.
 - Prepared the M02 clean-install, guarded forward and rollback candidates, narrow billing metadata check and permanent authentication requirements. Validated application SQL on isolated Supabase PostgreSQL 17 and the concurrent regressions in GitHub Actions.
 - Reconciled the founder's hosted metadata with the archive, recorded the Auth requirements, and validated the disposable native PostgreSQL baseline, consolidated security draft and selected two-session checks.
 - Prepared and locally validated a single read-only SQL Editor export with credential screening and a private Auth settings handoff. Hosted reconciliation awaits the founder's reviewed files.
 - Verified the live audit login over certificate-validated TLS. Stopped schema collection after the read-only privilege preflight found inherited persistent large-object write capability.
-- Added the M02 archive security review, read-only catalog and audit-role checks, isolated security assertions, a discovery eligibility draft, and a password Auth preparation guide. Hosted reconciliation and baseline approval remain open.
+- Added the M02 archive security review, read-only catalog and audit-role checks, isolated security assertions, a discovery eligibility draft, and a password Auth preparation guide.
 - Added explicit Android backup and device-transfer rules ahead of future session storage.
 - Added the M01 native Android foundation with a JDK 17 Gradle wrapper, API 36 build, a single Compose app module and a public-repository CI check.
 - Added a branded native splash, adaptive launcher icon, accessible welcome screen, and English, Marathi and Kannada resources for the saved appearance setting.

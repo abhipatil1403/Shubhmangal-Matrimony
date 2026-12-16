@@ -6,8 +6,8 @@
 - [x] M02 founder export · Prepare and locally validate the single read-only SQL Editor query and Auth checklist. See the [private handoff](DATABASE.md#founder-export-through-sql-editor).
 - [x] M02 live schema reconciliation · Screen the founder's export, compare it with the archive, assemble an isolated native PostgreSQL baseline fixture, and prepare the [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql).
 - [x] M02 candidate validation · Install the clean candidate on isolated Supabase PostgreSQL with managed Auth and Storage schemas. Validate the guarded forward change and rollback, smoke-test loopback Auth and REST, and pass the PostgreSQL 17 CI workflow.
-- [ ] M02 acceptance gate · Confirm the narrow hosted billing metadata and review the forward package. Hosted migration history remains unverified and must stay untouched.
-- [ ] M03 · Premium Design System and Reusable UI Components. Begin once the M02 acceptance gates clear. Use the approved brand assets and the Compose app foundation to establish reusable tokens, typography, layouts, components, screen states and accessibility checks. Keep the slice independent of hosted credentials and deployment.
+- [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
+- [ ] M03 · Premium Design System and Reusable UI Components. [Implementation plan](M03-PLAN.md) ready for founder review.
 - [ ] M04 entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before Android Auth integration.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
