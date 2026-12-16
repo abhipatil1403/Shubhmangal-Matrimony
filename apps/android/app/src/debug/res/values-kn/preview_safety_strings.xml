@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connections_received">ಸ್ವೀಕರಿಸಿದವು</string>
+    <string name="connections_sent">ಕಳುಹಿಸಿದವು</string>
+    <string name="connections_accepted">ಒಪ್ಪಿಕೊಂಡವು</string>
+    <string name="connections_sample_interest">ಮಾದರಿ ಆಸಕ್ತಿ ಬಂದಿದೆ</string>
+    <string name="connections_connected">ಸಂಪರ್ಕವಾಗಿದೆ</string>
+    <string name="connections_connected_body">ಈಗ ಚಾಟ್‌ಗಳಿಂದ ಮಾದರಿ ಸಂಭಾಷಣೆಯನ್ನು ತೆರೆಯಬಹುದು.</string>
+    <string name="connections_accept">ಆಸಕ್ತಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ</string>
+    <string name="connections_empty_body">ಈ ವರ್ಗದ ಹೊಸ ಆಸಕ್ತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="connections_info">ಸಂಭಾಷಣೆಯ ಮಾಹಿತಿ</string>
+    <string name="connections_sample_message">ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಪರಿಚಯ ಓದಿ ಖುಷಿಯಾಯಿತು.</string>
+    <string name="connections_local_sent">ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <string name="connections_message_label">ಮಾದರಿ ಸಂದೇಶ ಬರೆಯಿರಿ</string>
+    <string name="connections_send">ಕಳುಹಿಸಿ</string>
+    <string name="connections_blocked">ಪ್ರೊಫೈಲ್ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ</string>
+    <string name="connections_blocked_body">ಈ ಪ್ರೊಫೈಲ್ ನಿರ್ಬಂಧಿತವಾಗಿರುವಾಗ ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="connections_contact_body">ಸಂಪರ್ಕ ವಿವರಗಳು ಖಾಸಗಿ. ಸಂಭಾಷಣೆಯ ಪ್ರವೇಶವು ಅವುಗಳನ್ನು ಹಂಚುವುದಿಲ್ಲ.</string>
+    <string name="connections_block">ಪ್ರೊಫೈಲ್ ನಿರ್ಬಂಧಿಸಿ</string>
+    <string name="connections_block_confirm">ಈ ಮಾದರಿ ಪ್ರೊಫೈಲ್ ಜೊತೆ ಸಂದೇಶ ಮತ್ತು ಆಸಕ್ತಿಗಳನ್ನು ನಿರ್ಬಂಧಿಸುವುದೇ?</string>
+    <string name="connections_report">ಪ್ರೊಫೈಲ್ ಬಗ್ಗೆ ವರದಿ ಮಾಡಿ</string>
+    <string name="connections_report_body">ಅನುಚಿತ ಸಂದೇಶ ಅಥವಾ ತಪ್ಪು ಮಾಹಿತಿ ನೀಡುವ ಪ್ರೊಫೈಲ್ ಬಗ್ಗೆ ಹೇಗೆ ವರದಿ ಮಾಡಬಹುದು ಎಂದು ನೋಡಿ.</string>
+    <string name="connections_report_message">ಅನುಚಿತ ಸಂದೇಶಗಳು</string>
+    <string name="connections_report_identity">ತಪ್ಪು ಮಾಹಿತಿ ನೀಡುವ ಪ್ರೊಫೈಲ್</string>
+    <string name="connections_report_recorded">ಮಾದರಿ ವರದಿ ಈ ಸಾಧನದಲ್ಲಿ ದಾಖಲಾಗಿದೆ.</string>
+    <string name="connections_request_contact">ಸಂಪರ್ಕ ವಿವರಗಳ ಅನುಮತಿ ಕೇಳಿ</string>
+    <string name="connections_contact_pending">ಮಾದರಿ ಸಂಪರ್ಕ ವಿನಂತಿ ಬಾಕಿ ಇದೆ</string>
+    <string name="safety_title">ಸುರಕ್ಷತಾ ಕೇಂದ್ರ</string>
+    <string name="safety_blocked_profiles">ನಿರ್ಬಂಧಿತ ಪ್ರೊಫೈಲ್‌ಗಳು</string>
+    <string name="safety_empty">ನಿರ್ಬಂಧಿತ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ</string>
+    <string name="safety_empty_body">ಈ ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ ನೀವು ನಿರ್ಬಂಧಿಸಿದ ಪ್ರೊಫೈಲ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="safety_privacy">ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ಖಾಸಗಿಯಾಗಿಡಿ</string>
+    <string name="safety_privacy_body">ನಿಮಗೆ ಸುರಕ್ಷಿತವೆನಿಸಿದಾಗ ಮಾತ್ರ ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ವಿಳಾಸ ಹಂಚಿಕೊಳ್ಳಿ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಪಾವತಿ ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.</string>
+    <string name="safety_block_body">ಸಂಪರ್ಕ ನಿಲ್ಲಿಸಲು ನಿರ್ಬಂಧಿಸಿ. ಅನುಚಿತ ನಡವಳಿಕೆಯನ್ನು ವರದಿ ಮಾಡಿ.</string>
+    <string name="profile_app_settings">ಆ್ಯಪ್ ಆದ್ಯತೆಗಳು</string>
+</resources>

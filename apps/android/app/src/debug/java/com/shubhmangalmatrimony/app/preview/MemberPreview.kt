@@ -3,6 +3,9 @@ package com.shubhmangalmatrimony.app.preview
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -31,6 +34,10 @@ internal enum class MemberTab(@param:StringRes val label: Int) {
 internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLanguage: () -> Unit) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
+    val accepted = rememberSaveable { mutableStateOf(false) }
+    val blocked = rememberSaveable { mutableStateOf(false) }
+    val contactPending = rememberSaveable { mutableStateOf(false) }
+    val messages = remember { mutableStateListOf<String>() }
     val shortlist = rememberSaveable { mutableStateOf(arrayListOf<String>()) }
     val active = MemberTab.entries.firstOrNull { tab ->
         entry?.destination?.hierarchy?.any { it.route == tab.name } == true
@@ -48,7 +55,11 @@ internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLang
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = MemberTab.Discover.name, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+        NavHost(
+            nav,
+            startDestination = MemberTab.Discover.name,
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
+        ) {
             discoveryGraph(nav, shortlist, onClose) { profile ->
                 val names = shortlist.value
                 shortlist.value = ArrayList(if (profile.name in names) names - profile.name else names + profile.name)
@@ -59,28 +70,56 @@ internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLang
                         ScreenBack(onClose)
                         ScreenHeading(stringResource(R.string.preview_profile))
                         PrimaryAction(stringResource(R.string.onboarding_open), { nav.navigate("profile/setup") })
+                        HorizontalDivider()
+                        Text(stringResource(R.string.profile_app_settings), style = MaterialTheme.typography.titleLarge)
                         SecondaryAction(stringResource(R.string.appearance), onAppearance)
                         SecondaryAction(stringResource(R.string.preview_language), onLanguage)
+                        HorizontalDivider()
+                        SecondaryAction(stringResource(R.string.safety_title), { nav.navigate("profile/safety") })
                     }
                 }
                 composable("profile/setup") { OnboardingPreview { nav.popBackStack() } }
+                composable("profile/safety") {
+                    SafetyCentre({ nav.popBackStack() }, { nav.navigate("profile/blocked") })
+                }
+                composable("profile/blocked") { BlockedProfiles(blocked.value) { nav.popBackStack() } }
             }
             navigation(startDestination = "interests/home", route = MemberTab.Interests.name) {
                 composable("interests/home") {
-                    ScreenColumn {
-                        ScreenBack(onClose)
-                        ScreenHeading(stringResource(R.string.preview_interests))
-                        StatusPanel(stringResource(R.string.preview_interests_empty), stringResource(R.string.preview_interests_body))
-                    }
+                    InterestsPreview(accepted.value, blocked.value, onClose) { nav.navigate("interests/details") }
+                }
+                composable("interests/details") {
+                    InterestDetail(
+                        accepted.value,
+                        blocked.value,
+                        onAccept = { if (!blocked.value) accepted.value = true },
+                        onBack = { nav.popBackStack() },
+                    )
                 }
             }
             navigation(startDestination = "chats/home", route = MemberTab.Chats.name) {
                 composable("chats/home") {
-                    ScreenColumn {
-                        ScreenBack(onClose)
-                        ScreenHeading(stringResource(R.string.preview_chats))
-                        StatusPanel(stringResource(R.string.preview_chats_empty), stringResource(R.string.preview_chats_body))
-                    }
+                    ChatInbox(accepted.value && !blocked.value, { nav.navigate("chats/thread") }, onClose)
+                }
+                composable("chats/thread") {
+                    ConversationPreview(
+                        blocked.value,
+                        messages,
+                        onSend = { if (!blocked.value) messages.add(it) },
+                        onBack = { nav.popBackStack() },
+                        onInfo = { nav.navigate("chats/info") },
+                    )
+                }
+                composable("chats/info") {
+                    ConversationInfo(
+                        blocked.value, contactPending.value,
+                        onContactRequest = { if (!blocked.value) contactPending.value = true },
+                        onBlock = {
+                            blocked.value = true
+                            contactPending.value = false
+                        },
+                        onBack = { nav.popBackStack() },
+                    )
                 }
             }
         }

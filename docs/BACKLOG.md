@@ -9,7 +9,8 @@
 - [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
 - [ ] M03 · Review the design-system branch and emulator captures before merge. See the [implementation plan](M03-PLAN.md) and [component guide](DESIGN.md).
 - [ ] Review the debug-only Android navigation and Auth foundations. Connect email and password flows only after the M04 entry gate.
-- [ ] Review debug-only onboarding and discovery flows. Complete photo, correction and approval states and connect approved member APIs in their milestones.
+- [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
+- [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.
 - [ ] M04 entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before Android Auth integration.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.

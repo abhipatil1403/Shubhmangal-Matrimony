@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connections_received">आलेले</string>
+    <string name="connections_sent">पाठवलेले</string>
+    <string name="connections_accepted">स्वीकारलेले</string>
+    <string name="connections_sample_interest">नमुना स्वारस्य आले</string>
+    <string name="connections_connected">जोडणी झाली</string>
+    <string name="connections_connected_body">आता संवाद विभागातून नमुना संवाद उघडू शकता.</string>
+    <string name="connections_accept">स्वारस्य स्वीकारा</string>
+    <string name="connections_empty_body">या प्रकारातील नवीन स्वारस्य येथे दिसेल.</string>
+    <string name="connections_info">संवादाची माहिती</string>
+    <string name="connections_sample_message">नमस्कार! तुमची ओळख वाचायला आवडली.</string>
+    <string name="connections_local_sent">नमुन्यात पाठवले</string>
+    <string name="connections_message_label">नमुना संदेश लिहा</string>
+    <string name="connections_send">पाठवा</string>
+    <string name="connections_blocked">प्रोफाइल अवरोधित केले</string>
+    <string name="connections_blocked_body">हे प्रोफाइल अवरोधित असताना संदेश पाठवता येणार नाहीत.</string>
+    <string name="connections_contact_body">संपर्क माहिती खाजगी आहे. संवादामुळे ती शेअर होत नाही.</string>
+    <string name="connections_block">प्रोफाइल अवरोधित करा</string>
+    <string name="connections_block_confirm">या काल्पनिक प्रोफाइलशी संदेश आणि स्वारस्य थांबवायचे?</string>
+    <string name="connections_report">प्रोफाइलबद्दल तक्रार करा</string>
+    <string name="connections_report_body">अयोग्य संदेश किंवा दिशाभूल करणाऱ्या प्रोफाइलबद्दल तक्रार कशी कराल ते पाहा.</string>
+    <string name="connections_report_message">अयोग्य संदेश</string>
+    <string name="connections_report_identity">दिशाभूल करणारे प्रोफाइल</string>
+    <string name="connections_report_recorded">नमुना तक्रार या फोनवर नोंदली.</string>
+    <string name="connections_request_contact">संपर्काची परवानगी मागा</string>
+    <string name="connections_contact_pending">संपर्काची नमुना विनंती प्रलंबित आहे</string>
+    <string name="safety_title">सुरक्षा केंद्र</string>
+    <string name="safety_blocked_profiles">अवरोधित प्रोफाइल</string>
+    <string name="safety_empty">अवरोधित प्रोफाइल नाहीत</string>
+    <string name="safety_empty_body">या नमुन्यात तुम्ही अवरोधित केलेले प्रोफाइल येथे दिसतील.</string>
+    <string name="safety_privacy">वैयक्तिक माहिती खाजगी ठेवा</string>
+    <string name="safety_privacy_body">तुम्हाला योग्य वाटेल तेव्हाच फोन क्रमांक किंवा पत्ता शेअर करा. पासवर्ड किंवा पेमेंट कोड शेअर करू नका.</string>
+    <string name="safety_block_body">संपर्क थांबवण्यासाठी प्रोफाइल अवरोधित करा. अयोग्य वर्तनाची तक्रार करा.</string>
+    <string name="profile_app_settings">अ‍ॅपची प्राधान्ये</string>
+</resources>

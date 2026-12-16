@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connections_received">Received</string>
+    <string name="connections_sent">Sent</string>
+    <string name="connections_accepted">Accepted</string>
+    <string name="connections_sample_interest">Sample interest received</string>
+    <string name="connections_connected">Connected</string>
+    <string name="connections_connected_body">You can now open the sample conversation from Chats.</string>
+    <string name="connections_accept">Accept interest</string>
+    <string name="connections_empty_body">New interests in this category appear here.</string>
+    <string name="connections_info">Conversation info</string>
+    <string name="connections_sample_message">Hello! I enjoyed reading your introduction.</string>
+    <string name="connections_local_sent">Sent in preview</string>
+    <string name="connections_message_label">Write a sample message</string>
+    <string name="connections_send">Send</string>
+    <string name="connections_blocked">Profile blocked</string>
+    <string name="connections_blocked_body">Messages are unavailable while this profile is blocked.</string>
+    <string name="connections_contact_body">Contact details are private. Conversation access does not share them.</string>
+    <string name="connections_block">Block profile</string>
+    <string name="connections_block_confirm">Block messaging and interests with this sample profile?</string>
+    <string name="connections_report">Report profile</string>
+    <string name="connections_report_body">Preview how you would report inappropriate messages or a misleading profile.</string>
+    <string name="connections_report_message">Inappropriate messages</string>
+    <string name="connections_report_identity">Misleading profile</string>
+    <string name="connections_report_recorded">Sample report recorded on this device.</string>
+    <string name="connections_request_contact">Request contact access</string>
+    <string name="connections_contact_pending">Sample contact request pending</string>
+    <string name="safety_title">Safety centre</string>
+    <string name="safety_blocked_profiles">Blocked profiles</string>
+    <string name="safety_empty">No blocked profiles</string>
+    <string name="safety_empty_body">Profiles you block in this preview appear here.</string>
+    <string name="safety_privacy">Keep personal details private</string>
+    <string name="safety_privacy_body">Share your phone number or address only when you are comfortable. Never share passwords or payment codes.</string>
+    <string name="safety_block_body">Use Block to stop contact. Use Report to flag inappropriate behaviour.</string>
+    <string name="profile_app_settings">App preferences</string>
+</resources>

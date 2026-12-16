@@ -7,12 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.Surface
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
 import com.shubhmangalmatrimony.app.core.settings.ThemeMode
+import com.shubhmangalmatrimony.app.preview.PreviewDialog
 import com.shubhmangalmatrimony.app.preview.ScreenPreviewEntry
 
 @Composable
@@ -20,8 +18,8 @@ internal fun DesignPreviewEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -
     var open by rememberSaveable { mutableStateOf(false) }
     SecondaryAction(stringResource(R.string.gallery_title), { open = true })
     if (open) {
-        Dialog(onDismissRequest = { open = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface { Gallery { open = false } }
+        PreviewDialog(onDismiss = { open = false }) {
+            Gallery { open = false }
         }
     }
     ScreenPreviewEntry(theme, onThemeSelected)

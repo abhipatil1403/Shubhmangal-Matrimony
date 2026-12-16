@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Extended profile setup with separate consent controls, the native system photo picker and sample pending, correction and approval states.
+- Added local interests, conversation, contact request and safety previews. A simulated block disables messaging and interest actions and appears in the blocked list.
 - Added a local profile setup flow, editorial Discover and profile layouts, searchable sample profiles, a city filter, shortlisting and a saved-search example in debug builds.
 - Added a debug-only member navigation shell and local previews for sign-in, registration, confirmation, recovery, language and account availability states.
 - Added shared Android design components for forms, profile summaries, status panels, dialogs and sheets. Refined the branded welcome and added a translated debug-only component gallery.

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shubhmangalmatrimony.app.R
 
@@ -69,7 +70,7 @@ internal fun PrimaryAction(
             Spacer(Modifier.width(Spacing.XSmall))
             Text(stringResource(R.string.ui_loading))
         } else {
-            Text(label)
+            Text(label, textAlign = TextAlign.Center)
         }
     }
 }
@@ -80,7 +81,7 @@ internal fun SecondaryAction(label: String, onClick: () -> Unit, modifier: Modif
         onClick,
         modifier.heightIn(min = Dimensions.TouchTarget),
         shape = MaterialTheme.shapes.small,
-    ) { Text(label) }
+    ) { Text(label, textAlign = TextAlign.Center) }
 }
 
 @Composable

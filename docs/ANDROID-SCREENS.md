@@ -15,13 +15,15 @@ The inventory follows the member workflows in [PROJECT.md](PROJECT.md). Open **S
 | Launch | Welcome, appearance, system splash | Implemented and validated |
 | Access | Language, sign-in, create account, confirm email, forgot password, recovery email status, reset password, restricted account, maintenance and update | UI foundation implemented |
 | Member navigation | Discover, Search, Interests, Chats and Profile roots | UI foundation implemented |
-| Onboarding | Self-ownership confirmation, personal and cultural details, mother tongue, locations, education, career, family, lifestyle, about me, traditions, partner and privacy preferences, profile summary, simulated submission and pending review | UI foundation implemented |
-| Onboarding and lifecycle | Formal consent and date of birth validation, full member preview, correction required, approval, rejection and suspension | Pending implementation |
+| Onboarding | Self-ownership and consent UI, personal and cultural details, mother tongue, locations, education, career, family, lifestyle, about me, traditions, native photo picker, partner and privacy preferences, profile summary, simulated submission, pending review, correction and approval | UI foundation implemented |
+| Onboarding and lifecycle | Versioned consent, date of birth and server eligibility, draft persistence, full member preview, rejection and suspension | Pending implementation |
 | Discovery | Discover home, recommended, recently active, new, search, city filter, results, member details, match explanation, shortlist and one saved search | UI foundation implemented |
-| Profile media | Photo selection and private uploads, profile photo gallery and authorised sharing | Pending implementation |
-| Interests and messaging | Received, sent and accepted, interest detail, contact access, conversations, delivery states, conversation info, block and report | Pending implementation |
-| Account | My profile, edit, partner preferences, privacy, notifications, security, language, appearance, blocked profiles, pause, match found and deletion | Shared template available |
-| Member support | Verification centre, safety centre, help centre, support tickets and notification centre | Pending implementation |
+| Profile media | Photo processing and private uploads, profile photo gallery and authorised sharing | Pending implementation |
+| Interests and messaging | Received, sent and accepted, interest detail, contact request, chat list, conversation, simulated sent state, conversation info, block and report | UI foundation implemented |
+| Messaging delivery | Server delivery, read and failure states, retry and authorised contact access | Pending implementation |
+| Account and safety | Profile hub, blocked profiles and safety centre | UI foundation implemented |
+| Account | Full My Profile, profile editing, partner and privacy preferences, notification and security settings, pause, match found and deletion | Shared template available |
+| Member support | Verification centre, help centre, support tickets and notification centre | Pending implementation |
 | Later workflows | Founder administration, membership activation and payments, assisted matchmaking, family delegation, biodata services and advanced features | Deferred to a later milestone |
 
 ## Navigation and access
@@ -29,3 +31,9 @@ The inventory follows the member workflows in [PROJECT.md](PROJECT.md). Open **S
 The debug member graph uses one nested graph per destination. Switching tabs saves and restores destination state through Navigation Compose. System Back returns from the current detail or tab via the graph. The shared tab shell switches to scrollable labels at larger font scales.
 
 Only email/password forms are shown. Forms validate locally and use synthetic flows. Passwords and email input are held in memory while the preview is open. The release variant has no preview routes, synthetic members or authentication shortcut. Real session routing, confirmation and recovery links, eligibility and data access follow the [M04 Auth gates](AUTH.md#remaining-dashboard-checks) and [API contracts](API.md).
+
+## Local interactions
+
+- Profile setup keeps draft fields and the photo-selection indicator in memory. The Android photo picker returns a selection indicator. The preview does not read or upload the image. Moderation screens show sample review outcomes.
+- Discover and Search share a sample member profile layout. Only two synthetic profiles appear. Search filters by city, and the preview can restore one saved query and its filter.
+- Accepting a sample interest makes a conversation available. Sending, contact requests and reports are local. Blocking removes the sample from interests and chat, clears pending contact access and closes the composer if the thread is still in the stack. The profile remains visible in the safety centre's blocked list.

@@ -16,8 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,13 +34,8 @@ internal fun ScreenPreviewEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -
     var open by rememberSaveable { mutableStateOf(false) }
     SecondaryAction(stringResource(R.string.preview_hub), { open = true })
     if (open) {
-        Dialog(
-            onDismissRequest = { open = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-        ) {
-            Surface(Modifier.fillMaxSize()) {
-                PreviewGraph(theme, onThemeSelected, onClose = { open = false })
-            }
+        PreviewDialog(onDismiss = { open = false }) {
+            PreviewGraph(theme, onThemeSelected, onClose = { open = false })
         }
     }
 }
