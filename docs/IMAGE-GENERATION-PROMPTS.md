@@ -70,6 +70,8 @@ No redesign, shadows, glow, outlines, gradients or additional elements.
 
 Prefer deterministic colour replacement over AI regeneration to preserve exact brand geometry.
 
+Deliver straight-alpha PNG at 2172 × 724 pixels, 3:1, with the source's original transparent margins.
+
 ### Asset O01 — Profile submission celebration
 
 Filename:
@@ -100,7 +102,7 @@ No people, wedding rings, confetti, hearts, text, logos, checkmarks, verificatio
 
 This illustration represents profile submission, not successful verification or a confirmed matrimonial match.
 
-High-resolution 4:3 composition.
+Deliver 960 × 720 pixels, 4:3, as WebP with genuine alpha.
 
 ### Asset D01 — Discovery editorial banner
 
@@ -220,6 +222,7 @@ Include subtle Karnataka-inspired handcrafted architectural detailing in the sof
 
 Arrange the principal objects within the rightmost 45% of the frame.
 
+Keep the left half quiet and uncluttered for native editorial text. Use soft natural window light, realistic materials, warm ivory, muted burgundy, champagne and natural wood. Convey privacy, care and thoughtful guidance. Use a fictional still life, free of readable documents, logos, people, watermarks, prices and interface elements. Deliver 1200 × 800 pixels in opaque WebP, 3:2.
 
 ### P01 — Anagha preview portrait
 

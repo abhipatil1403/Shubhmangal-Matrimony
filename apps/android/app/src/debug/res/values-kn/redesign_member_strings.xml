@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photo_unavailable">ಫೋಟೋ ಲಭ್ಯವಿಲ್ಲ</string>
+    <string name="member_photos">ಪ್ರೊಫೈಲ್ ಫೋಟೋಗಳು</string>
+    <string name="member_send_interest">ಆಸಕ್ತಿ ಕಳುಹಿಸಿ</string>
+    <string name="member_interest_sent">ಮಾದರಿ ಆಸಕ್ತಿ ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <string name="member_withdraw">ಹಿಂಪಡೆಯಿರಿ</string>
+    <string name="member_decline">ನಿರಾಕರಿಸಿ</string>
+    <string name="member_unavailable_body">ಈ ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ ಈ ಪ್ರೊಫೈಲ್ ಲಭ್ಯವಿಲ್ಲ.</string>
+    <string name="member_empty_discover">ಮಾದರಿ ಪ್ರೊಫೈಲ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ</string>
+    <string name="search_filter_count">ಫಿಲ್ಟರ್‌ಗಳು (%1$d)</string>
+    <string name="search_single_filter">೧</string>
+    <string name="member_message_status">%1$s · %2$s</string>
+    <string name="account_profile_draft">ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಕರಡು</string>
+    <string name="account_profile_draft_body">ಮಾದರಿ ಪ್ರೊಫೈಲ್ ರಚಿಸಿ ಮತ್ತು ಗೋಚರತೆಯ ಆಯ್ಕೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
+</resources>

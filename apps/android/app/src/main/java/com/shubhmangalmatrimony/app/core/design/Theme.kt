@@ -104,5 +104,5 @@ internal fun ShubhmangalTheme(darkTheme: Boolean, content: @Composable () -> Uni
         )
     }
 
-    MaterialTheme(colorScheme = scheme, typography = BrandTypography(), shapes = EditorialShapes, content = content)
+    MaterialTheme(colorScheme = scheme, typography = brandTypography(), shapes = EditorialShapes, content = content)
 }

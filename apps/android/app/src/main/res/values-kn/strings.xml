@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_title">ಲಿಂಗಾಯತ ವಯಸ್ಕರಿಗಾಗಿ ವಿವಾಹ ಸೇವೆ</string>
     <string name="appearance">ಗೋಚರಿಕೆ</string>
     <string name="theme_system">ಫೋನ್‌ನ ಸೆಟ್ಟಿಂಗ್ ಬಳಸಿ</string>
     <string name="theme_light">ತಿಳಿ</string>

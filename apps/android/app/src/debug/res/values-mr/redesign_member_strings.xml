@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photo_unavailable">फोटो उपलब्ध नाही</string>
+    <string name="member_photos">प्रोफाइलचे फोटो</string>
+    <string name="member_send_interest">स्वारस्य पाठवा</string>
+    <string name="member_interest_sent">नमुना स्वारस्य पाठवले</string>
+    <string name="member_withdraw">मागे घ्या</string>
+    <string name="member_decline">नाकारा</string>
+    <string name="member_unavailable_body">हे प्रोफाइल या नमुन्यात उपलब्ध नाही.</string>
+    <string name="member_empty_discover">नमुना प्रोफाइल उपलब्ध नाहीत</string>
+    <string name="search_filter_count">शोध निकष (%1$d)</string>
+    <string name="search_single_filter">१</string>
+    <string name="member_message_status">%1$s · %2$s</string>
+    <string name="account_profile_draft">तुमचा प्रोफाइल मसुदा</string>
+    <string name="account_profile_draft_body">नमुना प्रोफाइल तयार करा आणि गोपनीयतेचे पर्याय पाहा.</string>
+</resources>

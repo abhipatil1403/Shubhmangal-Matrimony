@@ -1,5 +1,7 @@
 # M03 · Premium Design System and Reusable UI Components
 
+The original implementation informed M03.1. Use the [current design guide](DESIGN.md) and [redesign inventory](ANDROID-SCREENS.md) for founder review.
+
 The autonomous session authorises implementation on a dedicated review branch. The native welcome and appearance flows are the first consumers. M03 needs no hosted credentials or deployment.
 
 ## Implementation slices

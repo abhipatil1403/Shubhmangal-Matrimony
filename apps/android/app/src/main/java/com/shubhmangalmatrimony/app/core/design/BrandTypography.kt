@@ -25,7 +25,7 @@ private fun variableFamily(id: Int, italic: Int? = null): FontFamily = FontFamil
 )
 
 @Composable
-internal fun BrandTypography(): Typography {
+internal fun brandTypography(): Typography {
     val language = LocalConfiguration.current.locales[0].language
     return remember(language) {
         val sans = variableFamily(

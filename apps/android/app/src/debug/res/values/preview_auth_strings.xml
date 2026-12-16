@@ -34,8 +34,6 @@
     <string name="preview_save_password">Save password</string>
     <string name="preview_validation_complete">The form passed local validation.</string>
     <string name="preview_language">Language</string>
-    <string name="preview_device_language">Device language settings</string>
-    <string name="preview_device_language_body">This Android version uses your device language.</string>
     <string name="preview_discover">Discover</string>
     <string name="preview_search">Search</string>
     <string name="preview_interests">Interests</string>

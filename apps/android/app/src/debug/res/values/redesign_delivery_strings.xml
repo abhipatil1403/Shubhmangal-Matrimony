@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_message_pending">Sending in preview…</string>
+    <string name="member_message_failed">Sample delivery failed</string>
+    <string name="member_message_retry">Retry</string>
+    <string name="member_delivery_preview">Message delivery states</string>
+    <string name="member_delivery_message">Would you like to continue the conversation?</string>
+    <string name="auth_preview_entry_group">Account access</string>
+    <string name="auth_preview_status_group">Availability</string>
+    <string name="member_background">Background</string>
+    <string name="member_sample_community">Lingayat</string>
+    <string name="member_private_fields">Family and lifestyle</string>
+    <string name="member_private_fields_body">Private in this sample profile.</string>
+</resources>

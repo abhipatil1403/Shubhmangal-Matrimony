@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photo_unavailable">Photo unavailable</string>
+    <string name="member_photos">Profile photos</string>
+    <string name="member_send_interest">Send interest</string>
+    <string name="member_interest_sent">Sample interest sent</string>
+    <string name="member_withdraw">Withdraw</string>
+    <string name="member_decline">Decline</string>
+    <string name="member_unavailable_body">This profile is unavailable in this preview.</string>
+    <string name="member_empty_discover">No sample profiles available</string>
+    <string name="search_filter_count">Filters (%1$d)</string>
+    <string name="search_single_filter">1</string>
+    <string name="member_message_status">%1$s · %2$s</string>
+    <string name="account_profile_draft">Your profile draft</string>
+    <string name="account_profile_draft_body">Create a sample profile and review your visibility choices.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_message_pending">ಪೂರ್ವವೀಕ್ಷಣೆಯಲ್ಲಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="member_message_failed">ಮಾದರಿ ಸಂದೇಶ ತಲುಪಲಿಲ್ಲ</string>
+    <string name="member_message_retry">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
+    <string name="member_delivery_preview">ಸಂದೇಶ ತಲುಪುವ ಸ್ಥಿತಿಗಳು</string>
+    <string name="member_delivery_message">ಸಂಭಾಷಣೆಯನ್ನು ಮುಂದುವರಿಸಲು ಇಷ್ಟವೇ?</string>
+    <string name="auth_preview_entry_group">ಖಾತೆ ಪ್ರವೇಶ</string>
+    <string name="auth_preview_status_group">ಲಭ್ಯತೆ</string>
+    <string name="member_background">ಹಿನ್ನೆಲೆ</string>
+    <string name="member_sample_community">ಲಿಂಗಾಯತ</string>
+    <string name="member_private_fields">ಕುಟುಂಬ ಮತ್ತು ಜೀವನಶೈಲಿ</string>
+    <string name="member_private_fields_body">ಈ ಮಾದರಿ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಖಾಸಗಿ.</string>
+</resources>

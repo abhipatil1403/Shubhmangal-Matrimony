@@ -34,8 +34,6 @@
     <string name="preview_save_password">ಪಾಸ್‌ವರ್ಡ್ ಉಳಿಸಿ</string>
     <string name="preview_validation_complete">ಫಾರ್ಮ್‌ನ ಸ್ಥಳೀಯ ಪರಿಶೀಲನೆ ಪೂರ್ಣಗೊಂಡಿದೆ.</string>
     <string name="preview_language">ಭಾಷೆ</string>
-    <string name="preview_device_language">ಸಾಧನದ ಭಾಷಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
-    <string name="preview_device_language_body">ಈ Android ಆವೃತ್ತಿ ಸಾಧನದ ಭಾಷೆಯನ್ನು ಬಳಸುತ್ತದೆ.</string>
     <string name="preview_discover">ಅನ್ವೇಷಿಸಿ</string>
     <string name="preview_search">ಹುಡುಕಿ</string>
     <string name="preview_interests">ಆಸಕ್ತಿಗಳು</string>

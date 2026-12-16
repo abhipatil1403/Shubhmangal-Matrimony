@@ -95,7 +95,10 @@ internal fun SecondaryAction(label: String, onClick: () -> Unit, modifier: Modif
         modifier.heightIn(min = 52.dp),
         shape = MaterialTheme.shapes.small,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+            contentColor = MaterialTheme.colorScheme.primary,
+        ),
     ) { Text(label, textAlign = TextAlign.Center) }
 }
 

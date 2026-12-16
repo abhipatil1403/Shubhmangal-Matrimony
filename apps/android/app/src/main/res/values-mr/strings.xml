@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_title">लिंगायत प्रौढांसाठी विवाह सेवा</string>
     <string name="appearance">दृश्यरूप</string>
     <string name="theme_system">फोनची सेटिंग वापरा</string>
     <string name="theme_light">फिकट</string>

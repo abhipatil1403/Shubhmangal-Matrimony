@@ -3,17 +3,32 @@ package com.shubhmangalmatrimony.app.preview
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.unit.dp
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
+import java.util.Date
+
+internal enum class PreviewDelivery(@param:StringRes val label: Int) {
+    Pending(R.string.member_message_pending),
+    Sent(R.string.connections_local_sent),
+    Failed(R.string.member_message_failed),
+}
+
+internal data class PreviewMessage(
+    val body: String,
+    val sentAt: Long,
+    val delivery: PreviewDelivery = PreviewDelivery.Sent,
+)
 
 private enum class InboxView(@param:StringRes val label: Int) {
     Received(R.string.connections_received),
@@ -22,11 +37,17 @@ private enum class InboxView(@param:StringRes val label: Int) {
 }
 
 @Composable
-internal fun InterestsPreview(accepted: Boolean, blocked: Boolean, onClose: () -> Unit, onOpen: () -> Unit) {
+internal fun InterestsPreview(
+    accepted: Boolean,
+    declined: Boolean,
+    blocked: Boolean,
+    sent: List<String>,
+    onOpen: () -> Unit,
+    onWithdraw: (SampleProfile) -> Unit,
+) {
     var view by rememberSaveable { mutableStateOf(InboxView.Received) }
     ScreenColumn {
-        ScreenBack(onClose)
-        ScreenHeading(stringResource(R.string.preview_interests))
+        MemberTitle(stringResource(R.string.preview_interests))
         SecondaryScrollableTabRow(view.ordinal, divider = {}, edgePadding = Spacing.XSmall) {
             InboxView.entries.forEach { section ->
                 Tab(
@@ -37,26 +58,41 @@ internal fun InterestsPreview(accepted: Boolean, blocked: Boolean, onClose: () -
             }
         }
         val hasExample = !blocked && when (view) {
-            InboxView.Received -> !accepted
+            InboxView.Received -> !accepted && !declined
             InboxView.Sent -> false
             InboxView.Accepted -> accepted
         }
-        if (hasExample) {
-            ProfileSummary(
+        if (view == InboxView.Sent && sent.isNotEmpty()) {
+            SampleProfile.entries.filter { it.name in sent }.forEach { profile ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+                    IconTile(BrandIcon.Profile)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(profile.displayName), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.member_interest_sent), style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton({ onWithdraw(profile) }) { Text(stringResource(R.string.member_withdraw)) }
+                }
+            }
+        } else if (hasExample) {
+            SettingsRow(
                 stringResource(R.string.sample_anagha),
+                BrandIcon.Profile,
                 stringResource(if (accepted) R.string.connections_connected else R.string.connections_sample_interest),
-                onOpen = onOpen,
+                onClick = onOpen,
             )
         } else {
+            IconTile(BrandIcon.Heart)
             StatusPanel(stringResource(R.string.preview_interests_empty), stringResource(R.string.connections_empty_body))
         }
     }
 }
 
 @Composable
-internal fun InterestDetail(accepted: Boolean, blocked: Boolean, onAccept: () -> Unit, onBack: () -> Unit) {
+internal fun InterestDetail(accepted: Boolean, blocked: Boolean, onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) {
     ScreenColumn {
         ScreenBack(onBack)
+        IconTile(BrandIcon.Profile)
         ScreenHeading(stringResource(R.string.sample_anagha))
         if (blocked) {
             StatusPanel(stringResource(R.string.connections_blocked), stringResource(R.string.connections_blocked_body))
@@ -67,18 +103,22 @@ internal fun InterestDetail(accepted: Boolean, blocked: Boolean, onAccept: () ->
             Text(stringResource(R.string.connections_connected_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             PrimaryAction(stringResource(R.string.connections_accept), onAccept, Modifier.fillMaxWidth())
+            TextButton(onDecline) { Text(stringResource(R.string.member_decline)) }
         }
     }
 }
 
 @Composable
-internal fun ChatInbox(available: Boolean, onOpen: () -> Unit, onClose: () -> Unit) {
+internal fun ChatInbox(available: Boolean, latest: PreviewMessage?, onOpen: () -> Unit) {
     ScreenColumn {
-        ScreenBack(onClose)
-        ScreenHeading(stringResource(R.string.preview_chats))
+        MemberTitle(stringResource(R.string.preview_chats))
         if (available) {
-            ProfileSummary(stringResource(R.string.sample_anagha), stringResource(R.string.connections_connected), onOpen = onOpen)
+            SettingsRow(
+                stringResource(R.string.sample_anagha), BrandIcon.Chat,
+                latest?.body ?: stringResource(R.string.connections_sample_message), onClick = onOpen,
+            )
         } else {
+            IconTile(BrandIcon.Chat)
             StatusPanel(stringResource(R.string.preview_chats_empty), stringResource(R.string.preview_chats_body))
         }
     }
@@ -87,13 +127,15 @@ internal fun ChatInbox(available: Boolean, onOpen: () -> Unit, onClose: () -> Un
 @Composable
 internal fun ConversationPreview(
     blocked: Boolean,
-    messages: List<String>,
+    messages: List<PreviewMessage>,
     onSend: (String) -> Unit,
     onBack: () -> Unit,
     onInfo: () -> Unit,
+    onRetry: ((Int) -> Unit)? = null,
 ) {
     var draft by remember { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
+    val context = LocalContext.current
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty() && !blocked) listState.scrollToItem(messages.size)
@@ -101,12 +143,12 @@ internal fun ConversationPreview(
 
     Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = Dimensions.ContentWidth).fillMaxSize().padding(horizontal = Spacing.Medium)) {
-            ScreenBack(onBack)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                ScreenHeading(stringResource(R.string.sample_anagha), Modifier.weight(1f))
-                TextButton(onInfo, Modifier.heightIn(min = Dimensions.TouchTarget)) {
-                    Text(stringResource(R.string.connections_info))
-                }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.XSmall)) {
+                ScreenBack(onBack)
+                IconTile(BrandIcon.Profile)
+                Text(stringResource(R.string.sample_anagha), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                GlyphButton(BrandIcon.More, stringResource(R.string.connections_info), onInfo)
             }
             HorizontalDivider(Modifier.padding(top = Spacing.Small))
             if (blocked) {
@@ -123,43 +165,48 @@ internal fun ConversationPreview(
                     verticalArrangement = Arrangement.spacedBy(Spacing.Small),
                 ) {
                     item {
-                        Text(
-                            stringResource(R.string.connections_sample_message),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium) {
+                            Text(stringResource(R.string.connections_sample_message), Modifier.padding(Spacing.Small))
+                        }
                     }
-                    items(messages) { message ->
+                    itemsIndexed(messages) { index, message ->
                         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
                             Surface(
                                 color = MaterialTheme.colorScheme.secondaryContainer,
                                 shape = MaterialTheme.shapes.medium,
                             ) {
                                 Column(Modifier.padding(Spacing.Small)) {
-                                    Text(message, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                    Text(message.body, color = MaterialTheme.colorScheme.onSecondaryContainer)
                                     Text(
-                                        stringResource(R.string.connections_local_sent),
+                                        stringResource(R.string.member_message_status,
+                                            android.text.format.DateFormat.getTimeFormat(context).format(Date(message.sentAt)),
+                                            stringResource(message.delivery.label)),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                                     )
+                                    if (message.delivery == PreviewDelivery.Failed && onRetry != null) {
+                                        TextButton({ onRetry(index) }, Modifier.heightIn(min = Dimensions.TouchTarget)) {
+                                            Text(stringResource(R.string.member_message_retry))
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                FormField(
-                    stringResource(R.string.connections_message_label), draft,
-                    { draft = it.take(500) }, singleLine = false,
-                )
-                PrimaryAction(
-                    stringResource(R.string.connections_send),
-                    onClick = {
-                        onSend(draft.trim())
-                        draft = ""
-                        keyboard?.hide()
-                    },
-                    modifier = Modifier.align(Alignment.End).padding(bottom = Spacing.Small),
-                    enabled = draft.isNotBlank(),
-                )
+                Row(Modifier.padding(bottom = Spacing.Small), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.XSmall)) {
+                    FormField(stringResource(R.string.connections_message_label), draft,
+                        { draft = it.take(500) }, modifier = Modifier.weight(1f).heightIn(max = 112.dp), singleLine = false)
+                    FilledIconButton(
+                        onClick = { onSend(draft.trim()); draft = ""; keyboard?.hide() },
+                        modifier = Modifier.size(Dimensions.TouchTarget), enabled = draft.isNotBlank(),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = androidx.compose.ui.res.colorResource(R.color.brand_burgundy),
+                            contentColor = androidx.compose.ui.graphics.Color.White,
+                        ),
+                    ) { BrandGlyph(BrandIcon.Send, Modifier.size(21.dp), stringResource(R.string.connections_send)) }
+                }
             }
         }
     }
@@ -167,9 +214,10 @@ internal fun ConversationPreview(
 
 @Composable
 internal fun ConversationInfo(
+    profile: SampleProfile,
     blocked: Boolean,
     contactPending: Boolean,
-    onContactRequest: () -> Unit,
+    onContactRequest: (() -> Unit)?,
     onBlock: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -178,21 +226,24 @@ internal fun ConversationInfo(
     var reportRecorded by rememberSaveable { mutableStateOf(false) }
     ScreenColumn {
         ScreenBack(onBack)
-        ScreenHeading(stringResource(R.string.connections_info))
-        Text(stringResource(R.string.sample_anagha), style = MaterialTheme.typography.titleLarge)
+        IconTile(BrandIcon.Shield)
+        ScreenHeading(stringResource(if (onContactRequest == null) R.string.safety_title else R.string.connections_info))
+        Text(stringResource(profile.displayName), style = MaterialTheme.typography.titleLarge)
         HorizontalDivider()
-        Text(stringResource(R.string.connections_contact_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onContactRequest != null) {
+            Text(stringResource(R.string.connections_contact_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if (blocked) {
             Text(stringResource(R.string.connections_blocked))
         } else {
             if (contactPending) {
                 Text(stringResource(R.string.connections_contact_pending))
-            } else {
-                SecondaryAction(stringResource(R.string.connections_request_contact), onContactRequest)
+            } else if (onContactRequest != null) {
+                SettingsRow(stringResource(R.string.connections_request_contact), BrandIcon.Lock, onClick = onContactRequest)
             }
-            SecondaryAction(stringResource(R.string.connections_block), { confirm = true })
+            SettingsRow(stringResource(R.string.connections_block), BrandIcon.Shield) { confirm = true }
         }
-        SecondaryAction(stringResource(R.string.connections_report), { report = true })
+        SettingsRow(stringResource(R.string.connections_report), BrandIcon.Help) { report = true }
         if (reportRecorded) Text(stringResource(R.string.connections_report_recorded))
     }
     if (confirm) ConfirmDialog(

@@ -8,6 +8,7 @@ Read the [engineering contract](AGENTS.md) and [project handover](docs/PROJECT.m
 | --- | --- |
 | [Development guide](docs/DEVELOPMENT.md) | Android setup, exact build commands, architecture and Git workflow |
 | [Design guide](docs/DESIGN.md) | Approved assets, visual direction, accessibility and localisation |
+| [Asset register](docs/ASSET-REGISTER.md) and [image prompts](docs/IMAGE-GENERATION-PROMPTS.md) | Founder artwork priorities, specifications and exact destinations |
 | [Security guide](docs/SECURITY.md) | Trust boundaries, sensitive data, approval gates and test requirements |
 | [API inventory](docs/API.md) | Reconciled RPC definitions, current restrictions and client integration gates |
 | [Android screen inventory](docs/ANDROID-SCREENS.md) | Screen status, debug navigation and remaining production work |

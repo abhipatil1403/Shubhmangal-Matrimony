@@ -12,8 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shubhmangalmatrimony.app.R
@@ -24,7 +25,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun DraftPhotoGrid(photos: List<Uri>, onPick: () -> Unit, onPrimary: (Int) -> Unit, onRemove: (Int) -> Unit) {
-    val compact = LocalConfiguration.current.screenWidthDp < 400
+    val compact = LocalWindowInfo.current.containerSize.width < with(LocalDensity.current) { 400.dp.roundToPx() }
     val columns = if (compact) 2 else 3
     (0..photos.size.coerceAtMost(2)).chunked(columns).forEach { slots ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {

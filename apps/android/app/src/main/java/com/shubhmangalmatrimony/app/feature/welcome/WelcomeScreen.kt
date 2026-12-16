@@ -61,7 +61,7 @@ internal fun WelcomeScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= 600.dp
-        val logoWidth = (maxWidth * 0.60f).coerceAtMost(288.dp)
+        val logoWidth = (maxWidth * 0.66f).coerceAtMost(288.dp)
         val top = (maxHeight * 0.12f).coerceIn(60.dp, 128.dp)
         val bottom = (maxHeight * 0.105f).coerceIn(38.dp, 106.dp)
         val titleStyle = if (maxWidth < 360.dp) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
@@ -157,7 +157,7 @@ internal fun WelcomeScreen(
     if (language) AlertDialog(
         onDismissRequest = { language = false },
         title = { Text(stringResource(R.string.welcome_language)) },
-        text = { LanguageOptions() },
+        text = { LanguageOptions(Modifier.heightIn(max = 350.dp).verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton({ language = false }) { Text(stringResource(R.string.done)) } },
     )
 }

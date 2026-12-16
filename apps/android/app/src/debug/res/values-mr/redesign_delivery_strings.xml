@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_message_pending">नमुन्यात पाठवत आहे…</string>
+    <string name="member_message_failed">नमुना संदेश पाठवता आला नाही</string>
+    <string name="member_message_retry">पुन्हा प्रयत्न करा</string>
+    <string name="member_delivery_preview">संदेश पोहोचण्याच्या स्थिती</string>
+    <string name="member_delivery_message">तुम्हाला संवाद पुढे सुरू ठेवायला आवडेल का?</string>
+    <string name="auth_preview_entry_group">खाते प्रवेश</string>
+    <string name="auth_preview_status_group">उपलब्धता</string>
+    <string name="member_background">पार्श्वभूमी</string>
+    <string name="member_sample_community">लिंगायत</string>
+    <string name="member_private_fields">कुटुंब आणि जीवनशैली</string>
+    <string name="member_private_fields_body">या काल्पनिक प्रोफाइलमध्ये खाजगी.</string>
+</resources>

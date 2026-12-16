@@ -34,8 +34,6 @@
     <string name="preview_save_password">पासवर्ड जतन करा</string>
     <string name="preview_validation_complete">फॉर्मची स्थानिक तपासणी पूर्ण झाली.</string>
     <string name="preview_language">भाषा</string>
-    <string name="preview_device_language">फोनची भाषा सेटिंग</string>
-    <string name="preview_device_language_body">या Android आवृत्तीत फोनची भाषा वापरली जाते.</string>
     <string name="preview_discover">शोधून पाहा</string>
     <string name="preview_search">शोध</string>
     <string name="preview_interests">स्वारस्य</string>

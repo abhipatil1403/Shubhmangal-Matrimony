@@ -43,6 +43,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -W -n com.shubhmangalmatrimony.app/.MainActivity
 ```
 
+For a visual review build, also run `:app:assembleRelease` and inspect its manifest, resources and DEX for preview exclusion. Install the debug APK and enter **Screen previews** from the welcome page. Run Gradle and the emulator in sequence on low-memory workstations. Treat the screenshots, physical review and CI evidence as separate checks.
+
 Use `./gradlew` on macOS or Linux. The wrapper JAR SHA-256 is `76805e32c009c0cf0dd5d206bddc9fb22ea42e84db904b764f3047de095493f3`. Lint writes its report to `app/build/reports/lint-results-debug.html`. Unit test results are under `app/build/test-results/testDebugUnitTest`. Run the ADB commands with one authorised test device or add `-s SERIAL` when several are connected.
 
 The [Android workflow](../.github/workflows/android.yml) runs these build checks with read-only permissions on standard Linux runners for the public repository. It verifies the SDK 36 and Build Tools already installed on the runner. It skips private repositories and uploads no artifacts. [Ubuntu runner image](https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md#android) · [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage)

@@ -6,10 +6,8 @@ import android.os.Build
 import android.os.LocaleList
 import android.provider.Settings
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,7 +32,7 @@ internal fun LanguageOptions(modifier: Modifier = Modifier) {
             "mr" to "मराठी",
             "kn" to "ಕನ್ನಡ",
         )
-        Column(modifier.selectableGroup().verticalScroll(rememberScrollState())) {
+        Column(modifier.selectableGroup()) {
             options.forEach { (tag, label) ->
                 val checked = tag == selected ||
                     (tag.isNotEmpty() && selected.isNotEmpty() && configuration.locales[0].language == tag)
