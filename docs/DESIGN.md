@@ -14,7 +14,7 @@ M03.1 uses the supplied Karnataka heritage composition for the welcome screen an
 
 Cormorant Garamond gives English display and editorial headings their character. Manrope is used for English forms, controls, body text and navigation. Noto Sans Devanagari and Noto Sans Kannada are selected from the app locale for Marathi and Kannada. The five bundled variable font files came from Google Fonts revision `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. Their Open Font License notices are packaged in `assets/font-licenses`. [Pinned font source](https://github.com/google/fonts/tree/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl)
 
-The welcome uses the founder’s intact light background behind system bars, a transparent logo and a left-aligned editorial headline. Its content scrolls on short screens. Wide windows fit the portrait composition and use a bounded content width. The dark fallback uses charcoal and an interim deterministic ivory wordmark with its champagne details retained. Final dark art and wordmark approval are founder decisions. The original launcher and wordmark sources are preserved.
+The welcome uses the founder’s intact light and dark backgrounds behind system bars, matching transparent wordmarks and a left-aligned editorial headline. Its content scrolls above the silk margin on short screens. Wide windows fit the portrait composition and use a bounded content width. The original launcher and wordmark sources are preserved. Discover, sample member portraits, pending profile review and membership artwork use their supplied images in the debug app.
 
 ## Compose components
 

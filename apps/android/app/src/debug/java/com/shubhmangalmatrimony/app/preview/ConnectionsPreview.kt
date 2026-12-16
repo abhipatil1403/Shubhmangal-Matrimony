@@ -66,7 +66,7 @@ internal fun InterestsPreview(
             SampleProfile.entries.filter { it.name in sent }.forEach { profile ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-                    IconTile(BrandIcon.Profile)
+                    SampleMemberAvatar(profile)
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(profile.displayName), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.member_interest_sent), style = MaterialTheme.typography.bodySmall)
@@ -92,7 +92,7 @@ internal fun InterestsPreview(
 internal fun InterestDetail(accepted: Boolean, blocked: Boolean, onAccept: () -> Unit, onDecline: () -> Unit, onBack: () -> Unit) {
     ScreenColumn {
         ScreenBack(onBack)
-        IconTile(BrandIcon.Profile)
+        if (blocked) IconTile(BrandIcon.Shield) else SampleMemberAvatar(SampleProfile.Anagha)
         ScreenHeading(stringResource(R.string.sample_anagha))
         if (blocked) {
             StatusPanel(stringResource(R.string.connections_blocked), stringResource(R.string.connections_blocked_body))
@@ -146,7 +146,7 @@ internal fun ConversationPreview(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.XSmall)) {
                 ScreenBack(onBack)
-                IconTile(BrandIcon.Profile)
+                if (blocked) IconTile(BrandIcon.Shield) else SampleMemberAvatar(SampleProfile.Anagha)
                 Text(stringResource(R.string.sample_anagha), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 GlyphButton(BrandIcon.More, stringResource(R.string.connections_info), onInfo)
             }

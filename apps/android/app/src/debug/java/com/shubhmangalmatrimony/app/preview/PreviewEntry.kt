@@ -23,6 +23,7 @@ private const val Language = "language"
 private const val Members = "members"
 private const val Delivery = "delivery"
 private const val DeliveryInfo = "delivery-info"
+private const val MembershipArtwork = "membership-artwork"
 
 @Composable
 internal fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit, onClose: () -> Unit, initial: String) {
@@ -36,6 +37,7 @@ internal fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit
     NavHost(nav, startDestination = PreviewHome) {
         composable(PreviewHome) { PreviewIndex(nav, onClose) }
         composable(Language) { LanguageScreen { nav.popBackStack() } }
+        composable(MembershipArtwork) { MembershipArtworkPreview { nav.popBackStack() } }
         composable(Delivery) {
             DeliveryPreview({ nav.popBackStack() }, { nav.navigate(DeliveryInfo) })
         }
@@ -67,6 +69,9 @@ private fun PreviewIndex(nav: NavHostController, onClose: () -> Unit) {
         ScreenHeading(stringResource(R.string.preview_hub))
         Text(stringResource(R.string.preview_notice), color = MaterialTheme.colorScheme.onSurfaceVariant)
         SettingsRow(stringResource(R.string.preview_members), BrandIcon.Discover) { nav.navigate(Members) }
+        SettingsRow(stringResource(R.string.preview_membership_artwork), BrandIcon.Gallery) {
+            nav.navigate(MembershipArtwork)
+        }
         SettingsRow(stringResource(R.string.member_delivery_preview), BrandIcon.Chat) { nav.navigate(Delivery) }
         HorizontalDivider()
         Text(stringResource(R.string.auth_preview_entry_group), style = MaterialTheme.typography.titleLarge)

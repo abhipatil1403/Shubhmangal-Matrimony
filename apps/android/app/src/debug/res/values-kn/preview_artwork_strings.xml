@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_membership_artwork">ಸದಸ್ಯತ್ವದ ಕಲಾಕೃತಿಗಳು</string>
+    <string name="preview_premium_artwork">ಪ್ರೀಮಿಯಂ ಸದಸ್ಯತ್ವ</string>
+    <string name="preview_signature_artwork">ಸಿಗ್ನೇಚರ್ ಸದಸ್ಯತ್ವ</string>
+    <string name="preview_assisted_artwork">ಸಹಾಯದೊಂದಿಗೆ ವಿವಾಹ ಹೊಂದಾಣಿಕೆ</string>
+</resources>

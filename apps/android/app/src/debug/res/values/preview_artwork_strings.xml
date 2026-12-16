@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_membership_artwork">Membership artwork</string>
+    <string name="preview_premium_artwork">Premium membership</string>
+    <string name="preview_signature_artwork">Signature membership</string>
+    <string name="preview_assisted_artwork">Assisted matchmaking</string>
+</resources>

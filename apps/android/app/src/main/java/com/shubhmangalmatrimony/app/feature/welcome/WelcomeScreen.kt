@@ -73,17 +73,15 @@ internal fun WelcomeScreen(
         val logoWidth = (maxWidth * 0.66f).coerceAtMost(288.dp)
         val top = (maxHeight * 0.12f).coerceIn(60.dp, 128.dp)
         val bottom = (maxHeight * 0.105f).coerceIn(38.dp, 106.dp)
-        val reserveSilk = !dark && (maxHeight < 720.dp || fontScale > 1.25f)
+        val reserveSilk = maxHeight < 720.dp || fontScale > 1.25f
         val titleStyle = if (maxWidth < 360.dp) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
-        if (!dark) {
-            Image(
-                painterResource(R.drawable.welcome_background_light),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = if (wide) ContentScale.Fit else ContentScale.Crop,
-                alignment = Alignment.BottomCenter,
-            )
-        }
+        Image(
+            painterResource(if (dark) R.drawable.welcome_background_dark else R.drawable.welcome_background_light),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = if (wide) ContentScale.Fit else ContentScale.Crop,
+            alignment = Alignment.BottomCenter,
+        )
         Column(
             Modifier.widthIn(max = 440.dp).fillMaxWidth().safeDrawingPadding()
                 .padding(bottom = if (reserveSilk) bottom else 0.dp)

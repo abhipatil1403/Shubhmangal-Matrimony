@@ -6,7 +6,7 @@ In the matrix, **Redesigned** means the implementation is available for review. 
 
 | ID | Screen | Implementation | Redesign | Assets | Build | Accessibility | Validation | Remaining |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| W01 | Launch and welcome | Implemented | Redesigned | B01/B02/B03, W01/W02 | Release and debug | A11y foundation | Welcome smoke | Final dark artwork and logo approval |
+| W01 | Launch and welcome | Implemented | Redesigned | B01/B02/B03, W01/W02 | Release and debug | A11y foundation | Welcome smoke | Visual approval |
 | W02 | Appearance | Implemented | Theme and controls | Vectors | Release and debug | Radio group | Appearance smoke | Physical rendering |
 | W03 | Language | Implemented | Redesigned | Regional fonts | Release and debug | Radio group | Language preview | Older Android device check |
 | W04 | Component gallery and preview index | Implemented | Redesigned | Vectors | Debug | A11y foundation | Component and entry smoke | Full gallery accessibility pass |
@@ -30,16 +30,16 @@ In the matrix, **Redesigned** means the implementation is available for review. 
 | O05 | Photo selection and management | UI preview | Redesigned | Vectors, selected local URI | Debug | Native picker, labelled order and removal | Onboarding smoke | Library and OS coverage, authorised upload |
 | O06 | Partner and privacy preferences | UI preview | Redesigned | Vectors | Debug | Labelled fields and selection | Onboarding smoke | Preferences and privacy contract |
 | O07 | Profile review and submit | UI preview | Redesigned | Native summary | Debug | Status and action labels | Onboarding smoke | Actual publication workflow |
-| O08 | Pending review | UI preview | Redesigned | Vectors, optional O01 | Debug | Readable status and next action | Representative review checks | Server status |
+| O08 | Pending review | UI preview | Redesigned | Vectors and O01 | Debug | Readable status and next action | Representative review checks | Server status |
 | O09 | Correction required | UI preview | Redesigned | Vectors | Debug | Readable status and draft action | Representative review checks | Reviewer feedback contract |
 | O10 | Approved | UI preview | Redesigned | Vectors | Debug | Readable status and next action | Representative review checks | Approval and publication policy |
-| D01 | Discover | UI preview | Redesigned | B01/B02, P01/P02 optional | Debug | Navigation labels and shortlist controls | Discover smoke | Approved discovery API |
-| D02 | Recommendations | UI preview | Redesigned | P01/P02 optional | Debug | Labelled profile and save controls | Representative profile checks | Authoritative ranking |
-| D03 | Recently active | UI preview | Redesigned | P01/P02 optional | Debug | Labelled profile and save controls | Representative profile checks | Approved activity data |
-| D04 | Recently added | UI preview | Redesigned | P01/P02 optional | Debug | Labelled profile and save controls | Representative profile checks | Approved chronology |
-| D05 | Member detail and match explanation | UI preview | Redesigned | P01/P02 optional | Debug | Labelled facts and controls | Detail smoke | Full fields, server explanation and privacy |
-| D06 | Photo-unavailable gallery | UI preview | Redesigned | P01/P02 optional | Debug | Labelled photo state | Representative profile checks | Authorised media |
-| D07 | Shortlist | UI preview | Redesigned | P01/P02 optional | Debug | State and labels | Shortlist smoke | Server persistence |
+| D01 | Discover | UI preview | Redesigned | B01/B02, D01, P01/P02 | Debug | Navigation labels and shortlist controls | Discover smoke | Approved discovery API |
+| D02 | Recommendations | UI preview | Redesigned | P01/P02 | Debug | Labelled profile and save controls | Representative profile checks | Authoritative ranking |
+| D03 | Recently active | UI preview | Redesigned | P01/P02 | Debug | Labelled profile and save controls | Representative profile checks | Approved activity data |
+| D04 | Recently added | UI preview | Redesigned | P01/P02 | Debug | Labelled profile and save controls | Representative profile checks | Approved chronology |
+| D05 | Member detail and match explanation | UI preview | Redesigned | P01/P02 | Debug | Labelled facts and controls | Detail smoke | Full fields, server explanation and privacy |
+| D06 | Sample photo gallery | UI preview | Redesigned | P01/P02 | Debug | Labelled photo state | Representative profile checks | Authorised media |
+| D07 | Shortlist | UI preview | Redesigned | P01/P02 | Debug | State and labels | Shortlist smoke | Server persistence |
 | D08 | Search, filters, results and saved query | UI preview | Redesigned | Vectors | Debug | Filter count and clear controls | Search smoke | Supported API filters and sort |
 | I01 | Received interests | UI preview | Redesigned | Vectors | Debug | Tab roles and state | Interest smoke | Inbox RPC |
 | I02 | Sent interests | UI preview | Redesigned | Vectors | Debug | Tab roles and withdraw label | Interest smoke | Outbox and cancellation RPCs |
@@ -56,8 +56,9 @@ In the matrix, **Redesigned** means the implementation is available for review. 
 | F01 | Settings, account actions and verification | Planned | Specified | Vectors | Future | Planned | Pending | Account privacy, pause, deletion, rejections and identity review |
 | F02 | Notification centre, support tickets, FAQs and help | Planned | Specified | Vectors | Future | Planned | Pending | Notification and support records |
 | F03 | Full profile, biodata, family access and privacy requests | Planned | Specified | Authorised media, vectors | Future | Planned | Pending | Consent, permissions and redaction |
-| F04 | Membership and membership management | Deferred | Specified | M01/M02 optional | Future | Planned | Pending | Founder commercial approval |
-| F05 | Assisted matchmaking | Deferred | Specified | M03 optional | Future | Planned | Pending | Founder service approval |
+| M01 | Membership artwork | Artwork preview | Supplied artwork | M01–M03 | Debug | Labelled artwork sections | Preview entry | Commercial and service approval |
+| F04 | Membership and membership management | Deferred | Specified | M01/M02 | Future | Planned | Pending | Founder commercial approval |
+| F05 | Assisted matchmaking | Deferred | Specified | M03 | Future | Planned | Pending | Founder service approval |
 | F06 | Administration and payment activation | Deferred | Outside Android scope | None | Future | Planned | Pending | Separate milestones and authorisation |
 
 ## Boundaries

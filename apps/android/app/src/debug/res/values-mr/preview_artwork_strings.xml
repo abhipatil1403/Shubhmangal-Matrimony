@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preview_membership_artwork">सदस्यत्वाची चित्रसामग्री</string>
+    <string name="preview_premium_artwork">प्रीमियम सदस्यत्व</string>
+    <string name="preview_signature_artwork">सिग्नेचर सदस्यत्व</string>
+    <string name="preview_assisted_artwork">सहाय्यक विवाह जुळवणी</string>
+</resources>

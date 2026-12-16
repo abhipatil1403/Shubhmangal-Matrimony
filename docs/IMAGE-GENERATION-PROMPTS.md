@@ -1,6 +1,6 @@
 # Founder image-generation prompts
 
-Generate W02 first and review the interim dark wordmark before producing B02. The two clearly fictional portraits are the only imagery needed to review portrait-led layouts. The submission, editorial and membership artwork can wait for the relevant experience. The [asset register](ASSET-REGISTER.md) lists the source and runtime destinations.
+These prompts are retained as the art brief for the supplied images. The [asset register](ASSET-REGISTER.md) records the actual source formats, sizes and runtime destinations.
 
 Use the prompt under each asset independently. Keep lettering, prices and controls in Compose.
 

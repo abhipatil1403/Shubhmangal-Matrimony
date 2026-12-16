@@ -1,5 +1,6 @@
 package com.shubhmangalmatrimony.app.preview
 
+import androidx.compose.foundation.Image
 import android.app.DatePickerDialog
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -18,7 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
 import java.time.LocalDate
@@ -80,7 +83,15 @@ internal fun OnboardingPreview(onExit: () -> Unit) {
             val activeStatus = status
             if (activeStatus != null) {
                 val needsCorrection = activeStatus == ReviewStatus.Correction
-                IconTile(if (needsCorrection) BrandIcon.Profile else BrandIcon.Check)
+                if (activeStatus == ReviewStatus.Pending) {
+                    Image(
+                        painterResource(R.drawable.profile_submission),
+                        contentDescription = null,
+                        modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth().aspectRatio(4f / 3f),
+                    )
+                } else {
+                    IconTile(if (needsCorrection) BrandIcon.Profile else BrandIcon.Check)
+                }
                 StatusPanel(
                     stringResource(activeStatus.title),
                     stringResource(activeStatus.description),

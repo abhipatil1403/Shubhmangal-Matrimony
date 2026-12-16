@@ -5,11 +5,13 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -29,8 +31,14 @@ internal enum class SampleProfile(
     @param:StringRes val introduction: Int,
     @param:DrawableRes val portrait: Int? = null,
 ) {
-    Anagha(R.string.sample_anagha, 29, R.string.sample_pune, R.string.sample_architect, R.string.sample_architect_intro),
-    Nikhil(R.string.sample_nikhil, 31, R.string.sample_belagavi, R.string.sample_teacher, R.string.sample_teacher_intro),
+    Anagha(
+        R.string.sample_anagha, 29, R.string.sample_pune, R.string.sample_architect,
+        R.string.sample_architect_intro, R.drawable.anagha_preview,
+    ),
+    Nikhil(
+        R.string.sample_nikhil, 31, R.string.sample_belagavi, R.string.sample_teacher,
+        R.string.sample_teacher_intro, R.drawable.nikhil_preview,
+    ),
 }
 
 internal enum class DiscoverShelf(@param:StringRes val title: Int) {
@@ -66,6 +74,11 @@ internal fun DiscoverHome(
         }
         ScreenHeading(stringResource(R.string.preview_discover))
         Text(stringResource(R.string.discovery_preview_notice), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Image(
+            painterResource(R.drawable.discover_meaningful_connections),
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth().aspectRatio(3f).clip(MaterialTheme.shapes.medium),
+        )
         Text(stringResource(R.string.discovery_recommended), style = MaterialTheme.typography.titleLarge)
         val profiles = SampleProfile.entries.filter { it.name !in blocked }
         if (profiles.isEmpty()) {
@@ -159,10 +172,21 @@ private fun ProfileGrid(
 }
 
 @Composable
-private fun MemberPortrait(profile: SampleProfile, modifier: Modifier) {
+internal fun SampleMemberAvatar(profile: SampleProfile) {
+    MemberPortrait(profile, Modifier.size(40.dp).clip(CircleShape), decorative = true)
+}
+
+@Composable
+private fun MemberPortrait(profile: SampleProfile, modifier: Modifier, decorative: Boolean = false) {
     val portrait = profile.portrait
     if (portrait != null) {
-        Image(painterResource(portrait), stringResource(profile.displayName), modifier, contentScale = ContentScale.Crop)
+        Image(
+            painterResource(portrait),
+            contentDescription = if (decorative) null else stringResource(profile.displayName),
+            modifier = modifier,
+            alignment = Alignment.TopCenter,
+            contentScale = ContentScale.Crop,
+        )
     } else {
         Surface(modifier, color = MaterialTheme.colorScheme.primaryContainer) {
             Column(
@@ -170,7 +194,7 @@ private fun MemberPortrait(profile: SampleProfile, modifier: Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
             ) {
                 BrandGlyph(BrandIcon.Profile, Modifier.size(38.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text(
+                if (!decorative) Text(
                     stringResource(R.string.member_photo_unavailable),
                     textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,

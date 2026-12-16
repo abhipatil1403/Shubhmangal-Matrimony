@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Integrated the supplied dark welcome and wordmark, Discover masthead, fictional member portraits and pending-review illustration. Added a debug-only view for reviewing the three membership and assisted matchmaking images.
 - Aligned discovery cards across wrapped summaries, reserved the silk margin on compact or large-text welcome layouts, and stacked utilities at accessibility font scales.
 - Replaced text-only member tabs with outline navigation, portrait-led discovery layouts, integrated search, and redesigned messaging, interests, account and safety previews.
 - Redesigned debug account entry and profile creation, including password visibility, policy acknowledgement, searchable language options, a local photo grid and sample review outcomes.
