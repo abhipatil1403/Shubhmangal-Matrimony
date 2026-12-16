@@ -20,4 +20,6 @@ The [forward candidate](../supabase/candidates/20261216000200_security_hardening
 
 For each integration slice, record the verified signature, the allowed actor and resource states, request and response fields, errors the app can act on, and pagination, concurrency or retry semantics where applicable. Include a negative access test and an isolated success test before enabling the corresponding client flow. Keep version conflicts and authorization failures explicit in the UI. Use stable client-generated request identifiers for retries where the verified RPC supports them.
 
+The Android session foundation implements the password and refresh grants and current-session logout. The isolated Auth harness validates email confirmation and recovery separately from the RPC stack. The next account slice must verify `sm_my_account` after confirmed sign-in and on restore before granting access to member navigation. Keep recovery credentials out of the regular session store and check server-side rejection of restricted and unconfirmed accounts.
+
 See the [Auth and Android session contract](AUTH.md) for local configuration and production gates.
