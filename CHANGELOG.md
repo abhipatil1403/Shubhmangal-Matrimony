@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.
 - Added an isolated member-entry candidate and PostgreSQL tests for confirmed active password sessions, recovery and restricted account denial. Hosted deployment remains gated.
 - Recorded founder approval of M03.1 and the ecosystem continuation. Added the Android password-session and encrypted refresh-token foundation, session lifecycle tests and a disposable local Auth and Mailpit smoke harness.
 - Integrated the supplied dark welcome and wordmark, Discover masthead, fictional member portraits and pending-review illustration. Added a debug-only view for reviewing the three membership and assisted matchmaking images.

@@ -31,7 +31,7 @@ Point `ANDROID_HOME` at the installed SDK or use an ignored `apps/android/local.
 
 ## Build and verification
 
-Run `python -B supabase/tests/auth_mail_smoke.py` from the root for the disposable Auth and Mailpit protocol check. Its docstring and image list are in the script. The check needs the three pinned images cached and loopback ports 55431 and 55434 available. It creates suite-owned containers and removes them on exit. It exercises GoTrue email links on PostgreSQL 15 independently of the PostgreSQL 17 application schema and Android device tests.
+Run `python -B supabase/tests/auth_mail_smoke.py` from the root for the disposable Auth, Mailpit and PostgREST integration. Cache the four images listed in the script and leave loopback ports 55431, 55434 and 55436 free. The suite owns its containers and removes them on exit. It uses PostgreSQL 17, real GoTrue users and application RPCs, with Storage stand-ins and synthetic fixtures. Android runtime and private media validation are separate.
 
 From the repository root on Windows:
 

@@ -12,15 +12,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
 
 AUTH = "http://127.0.0.1:55431"
 MAIL = "http://127.0.0.1:55434"
 CALLBACK = "http://127.0.0.1:55435/auth/callback"
+REST = "http://127.0.0.1:55436"
+DB_NAME = "shubhmangal_m02_test"
+SUPABASE = Path(__file__).resolve().parents[1]
 IMAGES = (
-    "postgres:15-alpine",
+    "postgres:17",
     "public.ecr.aws/supabase/mailpit:v1.31.3",
     "public.ecr.aws/supabase/gotrue:v2.199.0",
+    "public.ecr.aws/supabase/postgrest:v16.7",
 )
 
 
@@ -97,6 +102,15 @@ def methods(token):
     return {entry["method"] for entry in claims["amr"]}
 
 
+def response_json(base, path, body, token, step):
+    status, response, _ = request(base, path, body, token)
+    if status != 200:
+        code = json.loads(response).get("code")
+        known = {"42501", "PGRST301", "PGRST302", "PGRST303", "PGRST202"}
+        raise RuntimeError(f"{step} (HTTP {status}, {code if code in known else 'unclassified'})")
+    return json.loads(response)
+
+
 def exercise():
     email = "member-" + secrets.token_hex(5) + "@example.test"
     password = secrets.token_urlsafe(24)
@@ -118,10 +132,31 @@ def exercise():
     check(status == 200, "Confirmed member could not sign in")
     first = json.loads(body)
     check("password" in methods(first["access_token"]), "Password session has no password authentication method")
+    anonymous = request(REST, "/rpc/sm_member_entry", {})[0]
+    check(anonymous in (401, 403), f"Anonymous member entry returned HTTP {anonymous}")
+    member = response_json(REST, "/rpc/sm_member_entry", {}, first["access_token"], "Member entry failed")
+    check(len(member) == 1 and member[0]["account_id"] == first["user"]["id"], "Member account was not synchronized")
+    profile = response_json(REST, "/rpc/sm_create_self_profile",
+                            {"p_display_name": "Synthetic member", "p_birth_date": "1990-01-01"},
+                            first["access_token"], "Draft profile creation failed")
     status, body, _ = request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": first["refresh_token"]})
     check(status == 200, "Refresh failed")
     rotated = json.loads(body)
     check(rotated["refresh_token"] != first["refresh_token"], "Refresh token did not rotate")
+    drafts = response_json(REST, "/rpc/sm_my_profiles", {}, rotated["access_token"], "Draft profile restore failed")
+    check(len(drafts) == 1 and drafts[0]["id"] == profile and drafts[0]["status"] == "draft",
+          "Draft profile was not persisted")
+    other = {"email": "member-" + secrets.token_hex(5) + "@example.test", "password": secrets.token_urlsafe(24)}
+    check(request(AUTH, "/signup" + redirect, other)[0] == 200, "Second member signup failed")
+    verify(mail_link(other["email"]))
+    other_session = response_json(AUTH, "/token?grant_type=password", other, None, "Second member sign-in failed")
+    other_access = other_session["access_token"]
+    check(response_json(REST, "/rpc/sm_my_profiles", {}, other_access, "Second member profile list failed") == [],
+          "Member received another member's draft")
+    foreign_edit = {"p_profile": profile, "p_version": drafts[0]["version"],
+                    "p_display_name": "Wrong owner", "p_about": "Forbidden edit"}
+    status, _, _ = request(REST, "/rpc/sm_update_draft_intro", foreign_edit, other_access)
+    check(status == 403, f"Unexpected cross-account draft edit response (HTTP {status})")
     check(request(AUTH, "/logout?scope=local", {}, rotated["access_token"])[0] == 204, "Logout failed")
     check(request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": rotated["refresh_token"]})[0] in (400, 401, 403),
           "Logged-out refresh session remained valid")
@@ -137,6 +172,8 @@ def exercise():
     check(status == 200, "Recovery PKCE exchange failed")
     recovery_token = json.loads(body)["access_token"]
     check("password" not in methods(recovery_token), "Recovery session claims password authentication")
+    denied = response_json(REST, "/rpc/sm_member_entry", {}, recovery_token, "Recovery member-entry check failed")
+    check(denied == [], "Recovery granted member entry")
     replay_status = request(AUTH, "/token?grant_type=pkce", exchange)[0]
     check(replay_status in (400, 401, 403, 404), f"Unexpected recovery replay response (HTTP {replay_status})")
     new_password = secrets.token_urlsafe(24)
@@ -148,10 +185,12 @@ def exercise():
           "Replacement password did not sign in")
 
 
-def docker(*args, environment=None, check_result=True):
+def docker(*args, environment=None, input_text=None, check_result=True):
     return subprocess.run(
         ["docker", *args],
         env=environment,
+        input=input_text,
+        text=True,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=check_result,
@@ -159,27 +198,46 @@ def docker(*args, environment=None, check_result=True):
     ).returncode == 0
 
 
+def sql(database, *, command=None, file=None):
+    args = ("exec", "-i", database, "psql", "-Xqw", "-v", "ON_ERROR_STOP=1",
+            "-U", "postgres", "-h", "127.0.0.1", "-d", DB_NAME)
+    if command:
+        docker(*args, "-c", command)
+    else:
+        docker(*args, input_text=file.read_text(encoding="utf-8"))
+
+
 def main():
     for image in IMAGES:
         check(docker("image", "inspect", image, check_result=False), "Missing cached image " + image)
     project = "sm-auth-" + secrets.token_hex(5)
-    database, mail, auth = (project + suffix for suffix in ("-db", "-mail", "-api"))
+    database, mail, auth, rest = (project + suffix for suffix in ("-db", "-mail", "-api", "-rest"))
     password = secrets.token_hex(24)
     dockerenv = {
         "POSTGRES_PASSWORD": password,
-        "GOTRUE_DB_DATABASE_URL": f"postgres://postgres:{password}@{database}:5432/postgres?sslmode=disable",
+        "GOTRUE_DB_DATABASE_URL": f"postgres://postgres:{password}@{database}:5432/{DB_NAME}?sslmode=disable",
         "GOTRUE_JWT_SECRET": secrets.token_hex(48),
     }
+    dockerenv["PGRST_JWT_SECRET"] = dockerenv["GOTRUE_JWT_SECRET"]
+    dockerenv["PGRST_DB_URI"] = f"postgres://authenticator:{password}@{database}:5432/{DB_NAME}?sslmode=disable"
     env = {**os.environ, **dockerenv}
     docker("network", "create", project)
     try:
         docker("run", "-d", "--pull=never", "--name", database, "--network", project,
-               "-e", "POSTGRES_PASSWORD", IMAGES[0], environment=env)
+               "-e", "POSTGRES_PASSWORD", "-e", f"POSTGRES_DB={DB_NAME}", IMAGES[0], environment=env)
         wait_for(lambda: docker("exec", database, "pg_isready", "-h", "127.0.0.1", "-U", "postgres",
                                 check_result=False), "Disposable PostgreSQL did not start")
-        docker("exec", database, "psql", "-U", "postgres", "-v", "ON_ERROR_STOP=1",
-               "-c", "CREATE SCHEMA auth",
-               "-c", "ALTER ROLE postgres IN DATABASE postgres SET search_path = auth, public")
+        sql(database, file=SUPABASE / "test-fixtures/managed_boundary.sql")
+        # GoTrue creates auth.users. The reusable SQL fixture supplies auth.uid and the Storage stand-ins.
+        sql(database, command=f"DROP TABLE auth.users; ALTER ROLE postgres IN DATABASE {DB_NAME} SET search_path = auth, public")
+        sql(database, command="CREATE ROLE service_role NOLOGIN BYPASSRLS;"
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;"
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;"
+            "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon, authenticated")
+        docker("exec", "-i", database, "psql", "-Xqw", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", DB_NAME,
+               input_text="\\getenv local_password POSTGRES_PASSWORD\n"
+                          "CREATE ROLE authenticator LOGIN NOINHERIT PASSWORD :'local_password';\n"
+                          "GRANT anon, authenticated TO authenticator;\n")
         docker("run", "-d", "--pull=never", "--name", mail, "--network", project,
                "-p", "127.0.0.1:55434:8025", IMAGES[1])
         settings = {
@@ -192,6 +250,7 @@ def main():
             "GOTRUE_DB_NAMESPACE": "auth",
             "GOTRUE_JWT_EXP": "3600",
             "GOTRUE_JWT_AUD": "authenticated",
+            "GOTRUE_JWT_DEFAULT_GROUP_NAME": "authenticated",
             "GOTRUE_EXTERNAL_EMAIL_ENABLED": "true",
             "GOTRUE_MAILER_AUTOCONFIRM": "false",
             "GOTRUE_MAILER_URLPATHS_CONFIRMATION": "/verify",
@@ -207,10 +266,17 @@ def main():
                *(part for key, value in settings.items() for part in ("-e", f"{key}={value}")),
                IMAGES[2], environment=env)
         wait_for(lambda: request(AUTH, "/health")[0] == 200, "Disposable Auth did not start")
+        for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
+                     "20261217000100_member_entry.sql"):
+            sql(database, file=SUPABASE / "candidates" / name)
+        docker("run", "-d", "--pull=never", "--name", rest, "--network", project, "-p", "127.0.0.1:55436:3000",
+               "-e", "PGRST_DB_URI", "-e", "PGRST_JWT_SECRET", "-e", "PGRST_DB_SCHEMAS=public",
+               "-e", "PGRST_DB_ANON_ROLE=anon", IMAGES[3], environment=env)
+        wait_for(lambda: request(REST, "/")[0] == 200, "Disposable PostgREST did not start")
         exercise()
-        print("Confirmed signup, password login, token rotation, logout and PKCE password recovery passed.")
+        print("Confirmed signup, member sync and entry, persistent draft, cross-account denial, rotation, logout and PKCE recovery passed.")
     finally:
-        docker("rm", "-f", "-v", auth, mail, database, check_result=False)
+        docker("rm", "-f", "-v", rest, auth, mail, database, check_result=False)
         docker("network", "rm", project, check_result=False)
 
 
