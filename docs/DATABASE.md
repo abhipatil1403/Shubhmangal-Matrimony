@@ -71,7 +71,7 @@ The [M02 release review](M02-RELEASE.md) contains the narrow billing query, clea
 
 ## Isolated database tests
 
-The local Supabase CLI is 2.15.5, PostgreSQL is 18.1, and Docker client is 27.5.1. Docker's daemon was unavailable, so the native environment used a disposable PostgreSQL cluster bound to loopback and the [managed-boundary fixture](../supabase/test-fixtures/managed_boundary.sql). The fixture supplies only synthetic Auth and Storage tables and a test `auth.uid()`. It does not exercise HTTP, GoTrue, SMTP or Storage delivery.
+The native environment used a disposable PostgreSQL 18.1 cluster bound to loopback and the [managed-boundary fixture](../supabase/test-fixtures/managed_boundary.sql). The fixture supplies synthetic Auth and Storage tables and a test `auth.uid()`. The follow-up started Docker and used CLI 3.6.0 for the isolated PostgreSQL 17.12 Supabase stack. SQL tests also passed against its actual managed Auth and Storage schemas. See the [release review](M02-RELEASE.md#isolation-and-compatibility) for the CLI and service health limitations.
 
 Run [security.sql](../supabase/tests/security.sql) only on an empty local Supabase test database named `shubhmangal_m02_test`. Point directly to loopback and the dedicated local test port. Sign in using the local fixture owner with a local-only password file. The suite rejects other database names and existing Auth users, uses synthetic addresses, and rolls back fixtures.
 
