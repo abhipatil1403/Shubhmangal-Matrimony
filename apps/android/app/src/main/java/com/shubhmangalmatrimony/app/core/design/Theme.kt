@@ -2,16 +2,12 @@ package com.shubhmangalmatrimony.app.core.design
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.shubhmangalmatrimony.app.R
 
@@ -28,20 +24,9 @@ internal object Dimensions {
 }
 
 private val EditorialShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(20.dp),
-)
-
-private val EditorialTypography = Typography(
-    displaySmall = TextStyle(fontFamily = FontFamily.Serif, fontSize = 36.sp, lineHeight = 44.sp),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-    ),
-    headlineMedium = TextStyle(fontFamily = FontFamily.Serif, fontSize = 28.sp, lineHeight = 36.sp),
-    titleLarge = TextStyle(fontFamily = FontFamily.Serif, fontSize = 22.sp, lineHeight = 28.sp),
 )
 
 @Composable
@@ -55,30 +40,30 @@ internal fun ShubhmangalTheme(darkTheme: Boolean, content: @Composable () -> Uni
 
     val scheme = if (darkTheme) {
         darkColorScheme(
-            primary = champagne,
+            primary = Color(0xFFF2A8B8),
             onPrimary = charcoal,
             primaryContainer = burgundy,
             onPrimaryContainer = white,
             secondary = champagne,
             onSecondary = charcoal,
-            secondaryContainer = Color(0xFF4C382A),
+            secondaryContainer = Color(0xFF482731),
             onSecondaryContainer = ivory,
             tertiary = ivory,
             onTertiary = charcoal,
-            tertiaryContainer = Color(0xFF4C382A),
+            tertiaryContainer = Color(0xFF482731),
             onTertiaryContainer = ivory,
-            background = charcoal,
+            background = Color(0xFF171717),
             onBackground = ivory,
-            surface = charcoal,
+            surface = Color(0xFF171717),
             onSurface = ivory,
-            surfaceVariant = Color(0xFF403B38),
-            onSurfaceVariant = Color(0xFFD4C9C3),
+            surfaceVariant = Color(0xFF292929),
+            onSurfaceVariant = Color(0xFFCEC9C6),
             surfaceTint = champagne,
-            outline = Color(0xFFA69A94),
-            outlineVariant = Color(0xFF655953),
-            surfaceContainerHigh = Color(0xFF37302D),
-            surfaceContainerLow = Color(0xFF2E2A28),
-            surfaceContainer = Color(0xFF332D2A),
+            outline = Color(0xFF9D9794),
+            outlineVariant = Color(0xFF494644),
+            surfaceContainerHigh = Color(0xFF303030),
+            surfaceContainerLow = Color(0xFF242424),
+            surfaceContainer = Color(0xFF282828),
             error = Color(0xFFFFB4AB),
             onError = Color(0xFF690005),
             inverseSurface = ivory,
@@ -104,7 +89,7 @@ internal fun ShubhmangalTheme(darkTheme: Boolean, content: @Composable () -> Uni
             surface = ivory,
             onSurface = charcoal,
             surfaceVariant = Color(0xFFEFE4DC),
-            onSurfaceVariant = Color(0xFF655E59),
+            onSurfaceVariant = Color(0xFF6F6762),
             surfaceTint = burgundy,
             outline = stone,
             outlineVariant = Color(0xFFCDC1BA),
@@ -119,5 +104,5 @@ internal fun ShubhmangalTheme(darkTheme: Boolean, content: @Composable () -> Uni
         )
     }
 
-    MaterialTheme(colorScheme = scheme, typography = EditorialTypography, shapes = EditorialShapes, content = content)
+    MaterialTheme(colorScheme = scheme, typography = BrandTypography(), shapes = EditorialShapes, content = content)
 }

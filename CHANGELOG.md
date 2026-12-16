@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Rebuilt the M03.1 welcome around the supplied Karnataka heritage composition and transparent wordmark. Added bundled regional and editorial typefaces, neutral charcoal dark surfaces and local outline icons.
 - Extended profile setup with separate consent controls, the native system photo picker and sample pending, correction and approval states.
 - Added local interests, conversation, contact request and safety previews. A simulated block disables messaging and interest actions and appears in the blocked list.
 - Added a local profile setup flow, editorial Discover and profile layouts, searchable sample profiles, a city filter, shortlisting and a saved-search example in debug builds.

@@ -30,20 +30,14 @@ private const val Language = "language"
 private const val Members = "members"
 
 @Composable
-internal fun ScreenPreviewEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    SecondaryAction(stringResource(R.string.preview_hub), { open = true })
-    if (open) {
-        PreviewDialog(onDismiss = { open = false }) {
-            PreviewGraph(theme, onThemeSelected, onClose = { open = false })
-        }
-    }
-}
-
-@Composable
-private fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit, onClose: () -> Unit) {
+internal fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit, onClose: () -> Unit, initial: String) {
     val nav = rememberNavController()
     val currentTheme by rememberUpdatedState(theme)
+    var entered by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initial) {
+        if (!entered && initial != PreviewHome) nav.navigate(initial)
+        entered = true
+    }
     NavHost(nav, startDestination = PreviewHome) {
         composable(PreviewHome) { PreviewIndex(nav, onClose) }
         composable(Language) { LanguageScreen { nav.popBackStack() } }

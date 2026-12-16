@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_together">सोबतीचा</string>
+    <string name="welcome_begins">प्रवास</string>
+    <string name="welcome_here">इथून.</string>
+    <string name="welcome_support">परंपरेशी नाते.\nआजच्या पिढीसाठी.</string>
+    <string name="welcome_community">लिंगायत समाजासाठी</string>
+    <string name="welcome_privacy">गोपनीयतेची काळजी घेणारी जुळवणी</string>
+    <string name="welcome_respect">आदर आणि गांभीर्य जपणारे व्यासपीठ</string>
+    <string name="welcome_create">तुमचे प्रोफाइल तयार करा</string>
+    <string name="welcome_sign_in">तुमच्या खात्यात प्रवेश करा</string>
+    <string name="welcome_language">भाषा</string>
+    <string name="welcome_device_language">या Android आवृत्तीत फोनची भाषा वापरली जाते.</string>
+</resources>

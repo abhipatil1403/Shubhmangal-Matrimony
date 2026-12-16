@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_together">ಒಟ್ಟಾಗಿ</string>
+    <string name="welcome_begins">ಬಾಳುವ ಪಯಣ</string>
+    <string name="welcome_here">ಇಲ್ಲಿಂದ.</string>
+    <string name="welcome_support">ಪರಂಪರೆಯಲ್ಲಿ ಬೇರು.\nಇಂದಿನ ಪೀಳಿಗೆಗಾಗಿ.</string>
+    <string name="welcome_community">ಲಿಂಗಾಯತ ಸಮುದಾಯಕ್ಕಾಗಿ</string>
+    <string name="welcome_privacy">ಗೌಪ್ಯತೆಗೆ ಆದ್ಯತೆ ನೀಡುವ ಜೋಡಿ ಹುಡುಕಾಟ</string>
+    <string name="welcome_respect">ಗೌರವಯುತ, ಗಂಭೀರ ವೇದಿಕೆ</string>
+    <string name="welcome_create">ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ರಚಿಸಿ</string>
+    <string name="welcome_sign_in">ನಿಮ್ಮ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
+    <string name="welcome_language">ಭಾಷೆ</string>
+    <string name="welcome_device_language">ಈ Android ಆವೃತ್ತಿ ಸಾಧನದ ಭಾಷೆಯನ್ನು ಬಳಸುತ್ತದೆ.</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.shubhmangalmatrimony.app.core.design
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +15,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -34,9 +38,9 @@ internal fun ScreenColumn(
             modifier = Modifier.widthIn(max = Dimensions.ContentWidth).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = if (centered) viewportHeight else 0.dp)
-                .padding(horizontal = Spacing.Medium, vertical = Spacing.Medium),
+                .padding(horizontal = Spacing.Medium, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(
-                Spacing.Medium, if (centered) Alignment.CenterVertically else Alignment.Top,
+                18.dp, if (centered) Alignment.CenterVertically else Alignment.Top,
             ),
             horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start,
         ) {
@@ -58,12 +62,17 @@ internal fun PrimaryAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
+    icon: BrandIcon? = null,
 ) {
     Button(
         onClick,
-        modifier.heightIn(min = Dimensions.TouchTarget),
+        modifier.heightIn(min = 52.dp),
         enabled = enabled && !loading,
         shape = MaterialTheme.shapes.small,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = colorResource(R.color.brand_burgundy),
+            contentColor = Color.White,
+        ),
     ) {
         if (loading) {
             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
@@ -71,6 +80,10 @@ internal fun PrimaryAction(
             Text(stringResource(R.string.ui_loading))
         } else {
             Text(label, textAlign = TextAlign.Center)
+            if (icon != null) {
+                Spacer(Modifier.width(Spacing.XSmall))
+                BrandGlyph(icon, Modifier.size(18.dp))
+            }
         }
     }
 }
@@ -79,8 +92,10 @@ internal fun PrimaryAction(
 internal fun SecondaryAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick,
-        modifier.heightIn(min = Dimensions.TouchTarget),
+        modifier.heightIn(min = 52.dp),
         shape = MaterialTheme.shapes.small,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f)),
     ) { Text(label, textAlign = TextAlign.Center) }
 }
 
@@ -95,6 +110,7 @@ internal fun FormField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: (@Composable () -> Unit)? = null,
+    leadingIcon: BrandIcon? = null,
     singleLine: Boolean = true,
     focusRequester: FocusRequester? = null,
 ) {
@@ -109,6 +125,8 @@ internal fun FormField(
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         trailingIcon = trailingIcon,
+        leadingIcon = leadingIcon?.let { icon -> { BrandGlyph(icon, Modifier.size(20.dp)) } },
+        shape = MaterialTheme.shapes.small,
         singleLine = singleLine,
     )
 }
@@ -163,8 +181,26 @@ internal fun ProfileSummary(
 
 @Composable
 internal fun ScreenBack(onBack: () -> Unit) {
-    TextButton(onBack, Modifier.heightIn(min = Dimensions.TouchTarget)) {
-        Text(stringResource(R.string.ui_back))
+    GlyphButton(BrandIcon.Back, stringResource(R.string.ui_back), onBack)
+}
+
+@Composable
+internal fun GlyphButton(icon: BrandIcon, label: String, onClick: () -> Unit, enabled: Boolean = true) {
+    IconButton(onClick, modifier = Modifier.size(Dimensions.TouchTarget), enabled = enabled) {
+        BrandGlyph(icon, Modifier.size(22.dp), description = label)
+    }
+}
+
+@Composable
+internal fun UtilityAction(label: String, icon: BrandIcon, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.heightIn(min = Dimensions.TouchTarget).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 5.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        BrandGlyph(icon, Modifier.size(18.dp))
+        Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall)
     }
 }
 

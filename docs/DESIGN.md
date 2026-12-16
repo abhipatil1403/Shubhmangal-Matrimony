@@ -1,29 +1,34 @@
 # Android design and accessibility
 
-See the [M03 implementation plan](M03-PLAN.md) for scope, founder decisions and acceptance checks.
+M03.1 uses the supplied Karnataka heritage composition for the welcome screen and a quieter ivory or charcoal treatment through the app. The [screen inventory](ANDROID-SCREENS.md) tracks redesign status and production boundaries. The [asset register](ASSET-REGISTER.md) and [generation prompts](IMAGE-GENERATION-PROMPTS.md) consolidate the founder’s artwork decisions.
 
-The approved source assets are the [wordmark](../assets/brand/wordmark.webp) and [app icon](../assets/brand/app-icon.webp). Android packages byte-for-byte copies in `drawable-nodpi`. The welcome screen centres the wordmark and crops only the surrounding raster margin in its display frame. The image has a spoken name and the adjacent localised statement is a semantic heading.
-
-| Colour | Value | Intended use |
+| Role | Colour | Use |
 | --- | --- | --- |
-| Burgundy | `#A21D3A` | Primary actions and selected states |
-| Champagne | `#D4B18C` | Restrained accents |
-| Ivory | `#FAF7F2` | Main surface |
-| Charcoal | `#242321` | Primary text |
-| Muted stone | `#78716C` | Secondary text where contrast passes |
-| White | `#FFFFFF` | High-contrast text on burgundy |
+| Signature | `#A21D3A` | Primary actions and light active states |
+| Champagne | `#D4B18C` | Small editorial accents |
+| Ivory and white | `#FAF7F2`, `#FFFFFF` | Light surfaces and text on burgundy |
+| Light text | `#242321`, `#78716C` | Primary text and muted accents. Secondary text uses a darker semantic tint for contrast |
+| Dark surfaces | `#171717`, `#242424` | Background and quiet elevation. Rose tints mark focus and selection |
 
-The icon is an opaque square with artwork and background combined. Android uses an interim adaptive icon with the original raster inset by 10% on all sides and a backing colour sampled from the source. This keeps the symbol within the mask while retaining its geometry and colours. Separate foreground/background artwork and a themed monochrome icon would require approved source layers. The system splash uses the adaptive icon and follows the device theme. The saved in-app appearance takes effect when Compose renders.
+## Typography and artwork
 
-The foundation uses Android's system serif for the welcome heading and Material 3's system sans for controls. Light and dark roles use the brand palette with darker neutral text on ivory and ivory text on charcoal. Muted stone is used for light outlines. Future screens should confirm font coverage and text contrast in all supported scripts. Use Material 3 components, native navigation and system back. Keep motion purposeful and respect the system animation preference.
+Cormorant Garamond gives English display and editorial headings their character. Manrope is used for English forms, controls, body text and navigation. Noto Sans Devanagari and Noto Sans Kannada are selected from the app locale for Marathi and Kannada. The five bundled variable font files came from Google Fonts revision `99c71a05dd6b9e1224bd42d3ecef52ad91f72f65`. Their Open Font License notices are packaged in `assets/font-licenses`. [Pinned font source](https://github.com/google/fonts/tree/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl)
 
-- Keep UI copy in Android resources for English, Marathi and Kannada. Android 13 and later offer these three choices in per-app language settings. Earlier Android versions follow the device locale. Test text expansion, long names and large system fonts.
-- Provide 48dp interactive targets, clear TalkBack names and reading order, visible focus, and state cues beyond colour. Test on a small screen and a representative low-end device.
-- Give screens real loading, empty, error, offline and permission states when applicable. Keep member data and match claims grounded in actual results. Give each visible action a working outcome.
+The welcome uses the founder’s intact light background behind system bars, a transparent logo and a left-aligned editorial headline. Its content scrolls on short screens. Wide windows fit the portrait composition and use a bounded content width. The dark fallback uses charcoal and an interim deterministic ivory wordmark with its champagne details retained. Final dark art and wordmark approval are founder decisions. The original launcher and wordmark sources are preserved.
 
 ## Compose components
 
-- Use `ScreenColumn` for scrollable, inset-aware forms and detail pages. It caps line length on wide windows. Use `ScreenHeading` for the semantic page title and `ScreenBack` where the screen has a parent.
-- Use `PrimaryAction` for the main action, `SecondaryAction` for supporting actions and `FormField` for labels, input semantics and inline errors. Pass progress explicitly to the action while a submit handler is running.
-- Use `ProfileSummary` for concise names and profile facts, and `StatusPanel` for explicit loading, empty, error and offline copy. `ConfirmDialog` and `ActionSheet` supply system Back handling and native transitions. Profile selection uses Android haptic feedback, which follows the device setting.
-- The debug welcome page opens the gallery. App components use system fonts, a muted surface hierarchy and restrained corner radii. The gallery and its sample strings are in `src/debug`.
+- Use `ScreenColumn` for inset-aware forms and detail pages. Use the heading hierarchy deliberately. Use `ScreenBack` on child destinations and contextual actions at member roots.
+- Use `PrimaryAction` for the main decision, `SecondaryAction` for an equivalent secondary path, and text links for smaller transitions. `FormField` supports focus, leading icons, inline error text and password affordances.
+- Use the local `BrandGlyph` outlines for 48dp controls, reusable rows and tab destinations. Keep names on icon-only buttons and decorative glyphs silent.
+- Use `StatusPanel`, `ConfirmDialog` and `ActionSheet` for explicit loading, error, empty and offline states, confirmation and filters. Keep actions connected to the available state.
+- Keep general screen motion native. The short welcome entrance follows Compose animation duration scaling and leaves controls available. Profile interaction uses the Android haptic setting.
+
+Test English, Marathi and Kannada for text expansion and native script rendering. Review contrast, 48dp targets, focus, screen-reader reading order, keyboard insets, reduced motion, and font scales up to 200%. Test compact and wide windows and a representative physical device.
+
+## Future designs
+
+- Notifications and member support use dated, grouped lists with explicit empty and error states. Tickets open a conversation timeline and clear escalation actions. FAQs and safety use readable section headings with meaningful disclosure rows.
+- Account management and privacy use grouped settings, explicit scope and status for visibility, pauses, deletion and privacy requests. Verify ownership and authorisation before enabling actions.
+- Biodata presents a consent-aware document preview, followed by a deliberate export action. Family access identifies the actor and permission scope. Both wait for their policy and data contracts.
+- Membership compares approved titles, benefits, billing periods and limits in a native hierarchy. Free or introductory access is the baseline. Premium and higher tiers use the same card anatomy. Assisted matchmaking gets a separate editorial introduction and clear consent step. Commercial terms, payments and activation remain deferred.

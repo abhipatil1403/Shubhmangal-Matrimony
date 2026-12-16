@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_together">Together</string>
+    <string name="welcome_begins">begins</string>
+    <string name="welcome_here">here.</string>
+    <string name="welcome_support">Rooted in tradition.\nBuilt for today\'s generation.</string>
+    <string name="welcome_community">For the Lingayat community</string>
+    <string name="welcome_privacy">Privacy-conscious matchmaking</string>
+    <string name="welcome_respect">A respectful and serious platform</string>
+    <string name="welcome_create">Create your profile</string>
+    <string name="welcome_sign_in">Sign in to your account</string>
+    <string name="welcome_language">Language</string>
+    <string name="welcome_device_language">This Android version follows your device language.</string>
+</resources>
