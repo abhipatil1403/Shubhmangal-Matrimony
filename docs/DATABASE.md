@@ -1,6 +1,6 @@
 # M02 database reconciliation
 
-The sources of evidence are the [immutable SQL archive](../supabase/history/README.md), the founder's handover, and a live catalog snapshot when authorised access is available. The counts below were verified in the archive. Live definitions, counts, migration history, and settings remain unverified until a read-only snapshot is captured.
+The sources of evidence are the [immutable SQL archive](../supabase/history/README.md), the founder's handover, and the hosted privilege preflight. The counts below were verified in the archive. Hosted definitions, counts, migration history and settings await a cleared privilege gate and a read-only inventory.
 
 | Object | Archive | Founder handover |
 | --- | --- | --- |
@@ -12,6 +12,20 @@ The sources of evidence are the [immutable SQL archive](../supabase/history/READ
 | Indexes and triggers | 14 explicit index statements, plus constraint-backed indexes, and 1 Auth insert trigger | Auth account synchronisation reported |
 
 The archive separates account identity and delegated access, reference catalog, profiles and preferences, consent and audits, interests and blocks, conversations and messages, photo and verification metadata, staff roles, support, notifications, and deferred billing. Supabase manages its Auth and Storage schemas. The client boundary is Supabase Auth, approved public RPCs and server-authorised private media. Confirm actual PostgREST schema exposure separately from catalog grants.
+
+## Hosted privilege preflight · 16 December 2026
+
+The dedicated `shubhmangal_audit` login connected successfully through the local libpq service. The client confirmed SSL with `sslmode=verify-full` and the configured CA. PostgreSQL confirmed an explicitly read-only transaction and a read-only session default. The catalog checks found only the dedicated role, with no elevated role attributes, database creation capability, application object ownership, effective schema creation grant, direct table or column write grant, or sequence mutation grant in the inspected scope. [PostgreSQL TLS verification](https://www.postgresql.org/docs/current/libpq-ssl.html)
+
+**Gate result · blocked.** The role inherits `PUBLIC` execution on six PostgreSQL large-object routines, including creation routines for persistent objects. This exceeds the approved metadata-only role boundary even with the current session default. The audit invoked none of those routines. It stopped after the privilege preflight and before inventory collection. [PostgreSQL privileges](https://www.postgresql.org/docs/current/ddl-priv.html) · [PostgreSQL large-object functions](https://www.postgresql.org/docs/current/lo-funcs.html)
+
+The scoped preflight also found 110 `PUBLIC` ACL entries across database, schema, relation and routine objects. These included database CONNECT and TEMPORARY and SELECT on two extension statistics views. The role lacked USAGE on the statistics views' schema, so the preflight found no usable access through those grants. The only non-catalog routine flagged for manual review was the non-definer `moddatetime` trigger helper. No customer rows, application definitions, bucket inventory, migration ledger or Auth settings were collected. Raw privilege evidence stayed in the private local audit directory. [PostgreSQL moddatetime](https://www.postgresql.org/docs/current/contrib-spi.html)
+
+### Founder decision before resuming
+
+1. **Review the shared grants.** Have the founder or Supabase confirm which inherited large-object grants can be narrowed in this managed database and which roles depend on them. Assess the effects of changes to `PUBLIC` before approving a forward change. Re-run the privilege preflight before collecting inventory. Keep the audit login on the dedicated least-privilege role.
+2. **Use redacted evidence if hosted grants cannot be narrowed.** Authorise a founder-provided, schema-only export and a redacted settings and privilege summary through an approved metadata channel. Exclude credentials, customer data, Auth records, private objects and migration statement bodies. Record evidence gaps explicitly. This route needs no new hosted project.
+3. **Keep promotion separate.** Review archived drift, a reproducible clean-install draft and each forward fix on an isolated baseline. Obtain founder approval before promoting or applying any migration or changing Auth, Storage, registration or delivery settings.
 
 ## Archive provenance
 
@@ -30,7 +44,7 @@ Failed drafts and standalone 06B are not present. A structural-count match canno
 
 1. Have the founder provision a dedicated audit login with catalog visibility and only the necessary metadata access. Where permitted, use column-specific reads on the two-bucket metadata fields and `supabase_migrations.schema_migrations.version`. Skip those optional sections if permissions are unavailable. The audit needs no read grant on member records or Auth users, and no administrator or service-role login.
 2. Use a local libpq service called `shubhmangal_audit` with the endpoint from Supabase Connect, `sslmode=verify-full`, the project CA, and a password file outside Git. Use the direct login or the session-pooler login `shubhmangal_audit.PROJECTREF`. The password file is plaintext protected by local file permissions. Restrict it to your Windows user. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres) · [PostgreSQL password files](https://www.postgresql.org/docs/current/libpq-pgpass.html)
-3. From the repository root, point `PGSERVICEFILE` at your local profile. If using the Windows helper, the location is shown below. Clear inherited `PGPASSWORD` and `PGHOSTADDR` from the audit shell. Review output privately before recording a redacted summary.
+3. From the repository root, point `PGSERVICEFILE` at your local profile. If using the Windows helper, the location is shown below. Clear inherited `PGPASSWORD` and `PGHOSTADDR` from the audit shell. Review the privilege output privately before recording a redacted summary.
 
 ```powershell
 $auditFolder = Join-Path $env:APPDATA 'postgresql/shubhmangal-audit'
@@ -38,7 +52,11 @@ $env:PGSERVICEFILE = Join-Path $auditFolder 'pg_service.conf'
 Remove-Item Env:PGPASSWORD, Env:PGHOSTADDR -ErrorAction SilentlyContinue
 $auditConnection = 'service=shubhmangal_audit sslmode=verify-full gssencmode=disable'
 psql -XqAtw -d $auditConnection -f supabase/audit/role_privileges.sql -o (Join-Path $auditFolder 'role-review.ndjson')
-# Review privileges before collecting definitions.
+```
+
+Run the inventory only after the privilege gate clears.
+
+```powershell
 psql -XqAtw -d $auditConnection -f supabase/audit/inventory.sql -o (Join-Path $auditFolder 'schema-review.ndjson')
 ```
 

@@ -1,6 +1,6 @@
 # Supabase Auth preparation
 
-Hosted settings were unavailable for verification at this stage. Use the existing project. The database trigger inserts a matching account on Auth user creation. It does not itself prove email verification, restore a revoked session or enforce staff MFA. Verify its precise live definition, owner, grants, enabled state, and behaviour with isolated sign-up, email confirmation and recovery tests.
+Hosted Auth settings still require redacted dashboard evidence. The database audit stopped at the [privilege preflight](DATABASE.md#hosted-privilege-preflight--16-december-2026) before checking the live Auth trigger. In the archive, the trigger inserts a matching account on Auth user creation. Email verification, session revocation and staff MFA need separate checks. Verify the trigger's precise live definition, owner, grants, enabled state and behaviour with isolated sign-up, confirmation and recovery tests.
 
 | Check | Isolated development | Production requirement |
 | --- | --- | --- |

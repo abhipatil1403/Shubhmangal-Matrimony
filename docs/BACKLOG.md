@@ -2,7 +2,8 @@
 - [x] Bootstrap · Inspect repository and local tooling, preserve brand and SQL, document engineering contracts and initialise GitHub. See the [development guide](DEVELOPMENT.md).
 - [x] M01 · Establish the single-module Android foundation, pinned wrapper, branded launch and saved appearance modes. See the [build and verification guide](DEVELOPMENT.md#build-and-verification).
 - [x] M02 repository slice · Review the archived RPCs and schema, prepare read-only inventory and audit-role checks, and add isolated test coverage and a discovery migration draft. See the [database runbook](DATABASE.md).
-- [ ] M02 live gate · Verify the dedicated audit role and reconcile hosted schema, grants, bucket metadata, history, and Auth settings. Review a clean-install baseline, then validate functional, HTTP and concurrency tests on isolated synthetic data before Android auth.
+- [x] M02 hosted preflight · Verify the TLS connection and inspect the dedicated login's effective grants. The preflight stopped at inherited persistent large-object write capability. See the [verified privilege findings](DATABASE.md#hosted-privilege-preflight--16-december-2026).
+- [ ] M02 live gate · Resolve the privilege blocker or obtain an approved redacted metadata export. Reconcile hosted schema, grants, bucket metadata, history and Auth settings. Review a clean-install baseline, then validate functional, HTTP and concurrency tests on isolated synthetic data before Android Auth.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
 - [ ] Founder MFA/RBAC and review/approval workflow; audit and safety tests.

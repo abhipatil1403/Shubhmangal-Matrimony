@@ -16,6 +16,15 @@ Use an isolated test environment with synthetic data to check anonymous denial, 
 
 Production launch also requires founder review of policy copy, data retention and deletion handling, and the support and privacy-request workflow.
 
+## M02 live privilege gate
+
+| Severity | Verified evidence | Required disposition |
+| --- | --- | --- |
+| High · audit access | The dedicated role has inherited access to six persistent large-object mutation routines through `PUBLIC`, including creation. The preflight used a read-only transaction and stopped at this finding. | Review and narrow shared grants through a founder-approved change, or obtain an approved redacted metadata export through a separate read-only route. Recheck effective privileges before inventory. |
+| Low · inherited access | `PUBLIC` grants CONNECT and TEMPORARY. Two extension statistics views have SELECT ACLs, while the audit role lacks their schema's USAGE. | Keep extension data outside the audit scope. Recheck inherited ACLs if role membership or schema access changes. |
+
+The security review below uses archive evidence for application behaviour. The [live preflight and recovery plan](DATABASE.md#hosted-privilege-preflight--16-december-2026) records which checks ran and which evidence is still needed.
+
 ## M02 archive security review
 
 The review covered all 24 public RPC definitions and five internal helpers. Findings describe the archive. The [reconciliation runbook](DATABASE.md) defines how to establish live applicability. No critical issue was confirmed from the available evidence. Effective hosted permissions and runtime security remain open.

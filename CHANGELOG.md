@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Verified the live audit login over certificate-validated TLS. Stopped schema collection after the read-only privilege preflight found inherited persistent large-object write capability.
 - Added the M02 archive security review, read-only catalog and audit-role checks, isolated security assertions, a discovery eligibility draft, and a password Auth preparation guide. Hosted reconciliation and baseline approval remain open.
 - Added explicit Android backup and device-transfer rules ahead of future session storage.
 - Added the M01 native Android foundation with a JDK 17 Gradle wrapper, API 36 build, a single Compose app module and a public-repository CI check.
