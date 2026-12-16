@@ -65,3 +65,11 @@ In the matrix, **Redesigned** means the implementation is available for review. 
 The app maintains independent member tab stacks. Preview draft fields and shortlists can survive configuration changes while their preview destination remains in the saved task. Photo URIs stay in memory and the OS grants access to the selected media only. Password fields and messages stay in memory. No approved policy text, verified status, figures or commercial terms are inferred from sample fixtures.
 
 Email/password validation is local. Profile, consent, contact, moderation and messaging actions use isolated sample state. Before adding a data source, follow the [API contracts](API.md) and [M04 Auth gates](AUTH.md#remaining-dashboard-checks).
+
+## M03.1 verification
+
+- API 34 emulator smoke passed for light and dark welcome, appearance, the gallery, sign-in, registration, password visibility, simulated recovery, Marathi language switching and restricted access.
+- Member smoke passed for discovery and profile detail, city filters, shortlist restoration across tabs, received interest acceptance, sample message failure and retry, sending, contact requests, reporting, blocking and the blocked list.
+- The seven-step setup progressed to pending review. Android opened the native photo picker. A populated media library and physical camera or gallery handling were outside the test.
+- Compact and wide welcome layouts rendered. At 200% font scale the Appearance control remained reachable through scrolling. Kannada text rendered on the welcome. Full TalkBack, older Android, physical-device layout and editorial review of all translated strings remain open.
+- Debug and release assembly, Android lint and the three JVM tests passed. Release inspection checked the manifest, DEX, resources and bundled font notices. The release APK excludes the synthetic member data and preview graph.

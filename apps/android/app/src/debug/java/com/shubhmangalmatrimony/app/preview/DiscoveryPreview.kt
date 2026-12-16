@@ -114,11 +114,14 @@ private fun ProfileGrid(
 ) {
     val columns = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
     profiles.chunked(columns).forEach { group ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+        ) {
             group.forEach { profile ->
                 val saved = profile.name in shortlist
                 Surface(
-                    Modifier.weight(1f), shape = MaterialTheme.shapes.medium,
+                    Modifier.weight(1f).fillMaxHeight(), shape = MaterialTheme.shapes.medium,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {

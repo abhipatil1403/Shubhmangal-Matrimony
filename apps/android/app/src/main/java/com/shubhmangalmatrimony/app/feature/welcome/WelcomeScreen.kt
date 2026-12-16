@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -22,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.shubhmangalmatrimony.app.R
@@ -64,6 +67,7 @@ internal fun WelcomeScreen(
         val logoWidth = (maxWidth * 0.66f).coerceAtMost(288.dp)
         val top = (maxHeight * 0.12f).coerceIn(60.dp, 128.dp)
         val bottom = (maxHeight * 0.105f).coerceIn(38.dp, 106.dp)
+        val reserveSilk = !dark && (maxHeight < 720.dp || LocalDensity.current.fontScale > 1.25f)
         val titleStyle = if (maxWidth < 360.dp) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
         if (!dark) {
             Image(
@@ -76,9 +80,10 @@ internal fun WelcomeScreen(
         }
         Column(
             Modifier.widthIn(max = 440.dp).fillMaxWidth().safeDrawingPadding()
+                .padding(bottom = if (reserveSilk) bottom else 0.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = if (maxWidth < 360.dp) 28.dp else 30.dp)
-                .padding(top = top, bottom = bottom),
+                .padding(top = top, bottom = if (reserveSilk) 16.dp else bottom),
         ) {
             BrandWordmark(Modifier.width(logoWidth).align(Alignment.CenterHorizontally).graphicsLayer { alpha = logoAlpha })
             Spacer(Modifier.height(24.dp))
@@ -125,7 +130,11 @@ internal fun WelcomeScreen(
                     Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
                         BrandGlyph(icon, Modifier.padding(6.dp).size(17.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                     }
-                    Text(stringResource(label), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(label),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelLarge.copy(lineBreak = LineBreak.Paragraph, hyphens = Hyphens.Auto),
+                    )
                 }
             }
             Spacer(Modifier.height(17.dp))
