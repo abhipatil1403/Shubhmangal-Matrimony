@@ -26,4 +26,13 @@ The additive [member-entry candidate](../supabase/candidates/20261217000100_memb
 
 This candidate adds a 25th public RPC, so the existing M02 preflight and verification must run first against their expected 24-RPC surface. The new endpoint passed isolated GoTrue and PostgREST tests. Enforce the same session boundary on existing member operations before exposing them to the Android client.
 
+The [guarded draft candidate](../supabase/candidates/20261217000200_member_drafts.sql) adds two authenticated profile calls after member entry:
+
+| RPC | Request and result |
+| --- | --- |
+| `sm_member_drafts()` | Lists the caller's owned drafts and drafts returned for correction. Returns `profile_id`, `display_name`, `birth_date`, `about_me`, `profile_version` and `profile_status`. |
+| `sm_save_member_draft` | Pass both `p_profile` and `p_version` as null to create. Send both values to update with `p_display_name`, `p_birth_date` and `p_about`. Returns the profile ID. Date of birth is fixed after creation. |
+
+Both calls require an active account with a confirmed email and a password session. Draft writes require self-ownership and an editable state. SQLSTATE `40001` indicates an edit conflict and requires reloading the draft. SQLSTATE `42501` denies access. The isolated Android app reloads the draft list after a successful save. The older profile endpoints still require separate review before client exposure.
+
 See the [Auth and Android session contract](AUTH.md) for local configuration and production gates.

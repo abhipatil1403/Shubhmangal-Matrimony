@@ -51,6 +51,8 @@ jobs:
           "$RUNNER_TEMP/m02-venv/bin/python" supabase/tests/interaction_concurrency.py 55422
           db -f supabase/candidates/20261217000100_member_entry.sql
           db -f supabase/tests/member_entry.sql
+          db -f supabase/candidates/20261217000200_member_drafts.sql
+          db -f supabase/tests/member_drafts.sql
       - name: Verify local Auth email and profile persistence through PostgREST
         run: |
           docker pull public.ecr.aws/supabase/mailpit:v1.31.3

@@ -7,6 +7,17 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.shubhmangalmatrimony.app.BuildConfig
+import com.shubhmangalmatrimony.app.data.auth.KeystoreRefreshTokenStore
+import com.shubhmangalmatrimony.app.data.auth.MemberSessions
+import com.shubhmangalmatrimony.app.data.auth.SupabasePasswordSessions
+import com.shubhmangalmatrimony.app.feature.member.MemberJourney
+import com.shubhmangalmatrimony.app.feature.member.MemberViewModel
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
 import com.shubhmangalmatrimony.app.core.settings.ThemeMode
@@ -19,6 +30,20 @@ import com.shubhmangalmatrimony.app.feature.welcome.WelcomeUtility
 
 @Composable
 internal fun WelcomeEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
+    if (BuildConfig.ISOLATED_MEMBER_APP) {
+        val activity = LocalActivity.current as ComponentActivity
+        val model = remember(activity) {
+            val factory = viewModelFactory {
+                initializer {
+                    val api = SupabasePasswordSessions.isolated()
+                    MemberViewModel(api, MemberSessions(api, KeystoreRefreshTokenStore(activity.applicationContext)))
+                }
+            }
+            ViewModelProvider(activity, factory)[MemberViewModel::class.java]
+        }
+        MemberJourney(model, theme, onThemeSelected)
+        return
+    }
     var open by rememberSaveable { mutableStateOf(false) }
     var route by rememberSaveable { mutableStateOf<String?>(null) }
     WelcomeScreen(

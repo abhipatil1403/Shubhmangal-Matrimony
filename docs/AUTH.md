@@ -33,6 +33,8 @@ Confirm how the project enforces the magic-link and email-OTP requirement while 
 
 ## Remaining dashboard checks
 
+Use the [hosted founder action package](HOSTED-FOUNDER-ACTIONS.md) for the SMTP decision, configuration sequence, verification and restore-readiness requirements.
+
 The SQL export verifies the Auth trigger and database grants. The founder's Auth summary states required settings. Hosted SMTP delivery, confirmation and recovery behaviour, redirect allowlists, session policy, staff AAL2 enforcement, exposed Data API schemas, and passwordless route denial require separate evidence before M04. Record remaining dashboard values in a private summary and mark unavailable settings explicitly.
 
 - **Signup and password policy** · Public registration toggle, leaked-password protection if available, email link expiry, and whether email recovery has been verified.
@@ -43,11 +45,17 @@ The SQL export verifies the Auth trigger and database grants. The founder's Auth
 
 Share only the reviewed summary. Keep dashboard screenshots, project keys, signing keys, SMTP credentials, full private URLs, and user or factor records local. [Supabase Auth configuration](https://supabase.com/docs/guides/auth/general-configuration) · [Supabase production security checklist](https://supabase.com/docs/guides/security/production-checklist)
 
-## Future Android integration
+## Isolated Android integration
 
-The first isolated slice adds password session requests over HTTPS, a serialized session coordinator and a backup-excluded Android Keystore refresh-token store. JVM tests cover concurrent restore, rotation, transient failure, revocation and local cleanup when remote logout fails. The client bridge remains unwired to member screens while the Auth, callback and account guards are completed. An isolated Mailpit smoke harness provisions a disposable GoTrue instance to verify confirmation and password recovery separately from the Android UI.
+An opt-in debug APK wires the account and draft screens to disposable GoTrue and PostgREST services. The screens handle email confirmation, sign-in, password recovery, session restore, sign-out and persistent draft editing. The session coordinator serialises refresh and stores refresh credentials in a backup-excluded Android Keystore store. JVM tests cover concurrent restore, rotation, transient failure, revocation and local cleanup when remote logout fails.
 
-The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum password length, confirmation before password sign-in, refresh rotation, logout revocation, single-use PKCE recovery and password replacement. In the combined loopback stack, PostgREST verified account sync, password-only member entry, recovery denial, persistence of a self-created draft and cross-account access denial. Android Keystore runtime, expiry and wrong-app redirect checks, passwordless route denial and hosted delivery still need separate validation.
+The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum password length, confirmation before password sign-in, refresh rotation, logout revocation, single-use PKCE recovery and password replacement. In the combined loopback stack, PostgREST verified account sync, password-only member entry, recovery denial, persistent self-drafts, stale edit rejection and cross-account read and write denial. Link expiry, wrong-app redirects, passwordless route denial and hosted email delivery remain release gates.
+
+1. Run `python -B supabase/tests/auth_mail_smoke.py --android-fixture` from the repository root with Docker running. Leave this terminal open until testing finishes and press Ctrl+C to clean up.
+2. Build `:app:assembleDebug` with `-PisolatedMemberApp=true` from `apps/android`. Install `app/build/outputs/apk/debug/app-debug.apk` on an isolated emulator.
+3. Run `adb -s <serial> reverse tcp:55431 tcp:55431` and `adb -s <serial> reverse tcp:55436 tcp:55436`. Open the local Mailpit inbox at `http://127.0.0.1:55434` and use only synthetic `@example.test` addresses. Copy the Mailpit verification link into the app, or run `python -B supabase/tests/android_member_smoke.py --serial <serial>` from the root on an English-language emulator.
+
+Hosted configuration requires verified HTTPS App Links for confirmation and recovery and a release build with an approved backend configuration. The default APK configuration continues to use the existing preview entry points.
 
 The app receives only the project HTTPS URL and publishable key. Authenticate as the member and send the member's short-lived access token on protected calls. Keep database connection strings, role passwords, management tokens, service-role keys and secret keys out of the APK. Use the existing Kotlin app architecture and introduce network or storage dependencies when implementing the verified auth contract.
 

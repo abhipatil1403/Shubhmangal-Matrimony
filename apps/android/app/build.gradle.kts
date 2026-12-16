@@ -18,6 +18,14 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    buildTypes {
+        named("debug") {
+            buildConfigField("boolean", "ISOLATED_MEMBER_APP",
+                providers.gradleProperty("isolatedMemberApp").map { (it == "true").toString() }.getOrElse("false"))
+        }
     }
 
     androidResources {

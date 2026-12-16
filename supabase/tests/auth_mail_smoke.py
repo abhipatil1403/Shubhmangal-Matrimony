@@ -1,5 +1,6 @@
-"""Disposable local Auth protocol check. Run with Docker and the listed images cached."""
+"""Disposable local Auth protocol check and Android emulator fixture."""
 
+import argparse
 import base64
 import hashlib
 import html
@@ -8,6 +9,7 @@ import os
 import re
 import secrets
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -106,7 +108,7 @@ def response_json(base, path, body, token, step):
     status, response, _ = request(base, path, body, token)
     if status != 200:
         code = json.loads(response).get("code")
-        known = {"42501", "PGRST301", "PGRST302", "PGRST303", "PGRST202"}
+        known = {"40001", "42501", "PGRST301", "PGRST302", "PGRST303", "PGRST202"}
         raise RuntimeError(f"{step} (HTTP {status}, {code if code in known else 'unclassified'})")
     return json.loads(response)
 
@@ -136,26 +138,38 @@ def exercise():
     check(anonymous in (401, 403), f"Anonymous member entry returned HTTP {anonymous}")
     member = response_json(REST, "/rpc/sm_member_entry", {}, first["access_token"], "Member entry failed")
     check(len(member) == 1 and member[0]["account_id"] == first["user"]["id"], "Member account was not synchronized")
-    profile = response_json(REST, "/rpc/sm_create_self_profile",
-                            {"p_display_name": "Synthetic member", "p_birth_date": "1990-01-01"},
-                            first["access_token"], "Draft profile creation failed")
+    draft_list = "/rpc/sm_member_drafts"
+    draft_save = "/rpc/sm_save_member_draft"
+    draft = {"p_profile": None, "p_version": None, "p_display_name": "Synthetic member",
+             "p_birth_date": "1990-01-01", "p_about": "Synthetic introduction"}
+    profile = response_json(REST, draft_save, draft, first["access_token"], "Draft profile creation failed")
     status, body, _ = request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": first["refresh_token"]})
     check(status == 200, "Refresh failed")
     rotated = json.loads(body)
     check(rotated["refresh_token"] != first["refresh_token"], "Refresh token did not rotate")
-    drafts = response_json(REST, "/rpc/sm_my_profiles", {}, rotated["access_token"], "Draft profile restore failed")
-    check(len(drafts) == 1 and drafts[0]["id"] == profile and drafts[0]["status"] == "draft",
+    drafts = response_json(REST, draft_list, {}, rotated["access_token"], "Draft profile restore failed")
+    check(drafts == [{"profile_id": profile, "profile_status": "draft", "profile_version": 1,
+                      "display_name": draft["p_display_name"], "birth_date": draft["p_birth_date"],
+                      "about_me": draft["p_about"]}],
           "Draft profile was not persisted")
+    edit = {**draft, "p_profile": profile, "p_version": drafts[0]["profile_version"],
+            "p_about": "Updated synthetic introduction"}
+    check(response_json(REST, draft_save, edit, rotated["access_token"], "Draft update failed") == profile,
+          "Draft update returned a different profile")
+    status, body, _ = request(REST, draft_save, edit, rotated["access_token"])
+    check(status >= 400 and json.loads(body).get("code") == "40001", "Stale draft update was not rejected")
+    drafts = response_json(REST, draft_list, {}, rotated["access_token"], "Updated draft could not be restored")
+    check(len(drafts) == 1 and drafts[0]["profile_version"] == 2 and drafts[0]["about_me"] == edit["p_about"],
+          "Draft update was not persisted")
     other = {"email": "member-" + secrets.token_hex(5) + "@example.test", "password": secrets.token_urlsafe(24)}
     check(request(AUTH, "/signup" + redirect, other)[0] == 200, "Second member signup failed")
     verify(mail_link(other["email"]))
     other_session = response_json(AUTH, "/token?grant_type=password", other, None, "Second member sign-in failed")
     other_access = other_session["access_token"]
-    check(response_json(REST, "/rpc/sm_my_profiles", {}, other_access, "Second member profile list failed") == [],
+    check(response_json(REST, draft_list, {}, other_access, "Second member profile list failed") == [],
           "Member received another member's draft")
-    foreign_edit = {"p_profile": profile, "p_version": drafts[0]["version"],
-                    "p_display_name": "Wrong owner", "p_about": "Forbidden edit"}
-    status, _, _ = request(REST, "/rpc/sm_update_draft_intro", foreign_edit, other_access)
+    foreign_edit = {**edit, "p_version": drafts[0]["profile_version"], "p_display_name": "Wrong owner"}
+    status, _, _ = request(REST, draft_save, foreign_edit, other_access)
     check(status == 403, f"Unexpected cross-account draft edit response (HTTP {status})")
     check(request(AUTH, "/logout?scope=local", {}, rotated["access_token"])[0] == 204, "Logout failed")
     check(request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": rotated["refresh_token"]})[0] in (400, 401, 403),
@@ -174,6 +188,8 @@ def exercise():
     check("password" not in methods(recovery_token), "Recovery session claims password authentication")
     denied = response_json(REST, "/rpc/sm_member_entry", {}, recovery_token, "Recovery member-entry check failed")
     check(denied == [], "Recovery granted member entry")
+    check(response_json(REST, draft_list, {}, recovery_token, "Recovery draft check failed") == [],
+          "Recovery exposed a member draft")
     replay_status = request(AUTH, "/token?grant_type=pkce", exchange)[0]
     check(replay_status in (400, 401, 403, 404), f"Unexpected recovery replay response (HTTP {replay_status})")
     new_password = secrets.token_urlsafe(24)
@@ -207,7 +223,7 @@ def sql(database, *, command=None, file=None):
         docker(*args, input_text=file.read_text(encoding="utf-8"))
 
 
-def main():
+def main(android_fixture):
     for image in IMAGES:
         check(docker("image", "inspect", image, check_result=False), "Missing cached image " + image)
     project = "sm-auth-" + secrets.token_hex(5)
@@ -267,22 +283,34 @@ def main():
                IMAGES[2], environment=env)
         wait_for(lambda: request(AUTH, "/health")[0] == 200, "Disposable Auth did not start")
         for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
-                     "20261217000100_member_entry.sql"):
+                     "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql"):
             sql(database, file=SUPABASE / "candidates" / name)
         docker("run", "-d", "--pull=never", "--name", rest, "--network", project, "-p", "127.0.0.1:55436:3000",
                "-e", "PGRST_DB_URI", "-e", "PGRST_JWT_SECRET", "-e", "PGRST_DB_SCHEMAS=public",
                "-e", "PGRST_DB_ANON_ROLE=anon", IMAGES[3], environment=env)
         wait_for(lambda: request(REST, "/")[0] == 200, "Disposable PostgREST did not start")
-        exercise()
-        print("Confirmed signup, member sync and entry, persistent draft, cross-account denial, rotation, logout and PKCE recovery passed.")
+        if android_fixture:
+            print("Android fixture ready. GoTrue 55431, Mailpit 55434, PostgREST 55436. Stop with Ctrl+C or stdin EOF.",
+                  flush=True)
+            try:
+                sys.stdin.read()
+            except KeyboardInterrupt:
+                pass
+        else:
+            exercise()
+            print("Confirmed signup, member entry, persisted draft creation and update, stale and cross-account denial, rotation, logout and PKCE recovery passed.")
     finally:
         docker("rm", "-f", "-v", rest, auth, mail, database, check_result=False)
         docker("network", "rm", project, check_result=False)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--android-fixture", action="store_true",
+                        help="keep the clean local stack running until Ctrl+C or stdin EOF")
+    args = parser.parse_args()
     try:
-        main()
+        main(args.android_fixture)
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
         # Request URLs, response bodies and Docker environment can contain ephemeral credentials.
         raise SystemExit(str(error) if type(error) is RuntimeError else "Isolated Auth fixture failed") from None

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.
+- Consolidated the hosted SMTP, Auth, M02 rollout and restore-readiness decisions into one founder action package.
 - Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.
 - Added an isolated member-entry candidate and PostgreSQL tests for confirmed active password sessions, recovery and restricted account denial. Hosted deployment remains gated.
 - Recorded founder approval of M03.1 and the ecosystem continuation. Added the Android password-session and encrypted refresh-token foundation, session lifecycle tests and a disposable local Auth and Mailpit smoke harness.
