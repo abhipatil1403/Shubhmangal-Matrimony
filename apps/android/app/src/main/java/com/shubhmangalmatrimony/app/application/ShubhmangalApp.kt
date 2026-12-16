@@ -18,7 +18,7 @@ internal fun ShubhmangalApp(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Un
         NavHost(navController = rememberNavController(), startDestination = WelcomeRoute) {
             composable(WelcomeRoute) {
                 WelcomeScreen(theme = theme, onThemeSelected = onThemeSelected) {
-                    DesignPreviewEntry()
+                    DesignPreviewEntry(theme, onThemeSelected)
                 }
             }
         }

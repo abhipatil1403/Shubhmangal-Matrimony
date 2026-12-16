@@ -8,6 +8,7 @@
 - [x] M02 candidate validation · Install the clean candidate on isolated Supabase PostgreSQL with managed Auth and Storage schemas. Validate the guarded forward change and rollback, smoke-test loopback Auth and REST, and pass the PostgreSQL 17 CI workflow.
 - [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
 - [ ] M03 · Review the design-system branch and emulator captures before merge. See the [implementation plan](M03-PLAN.md) and [component guide](DESIGN.md).
+- [ ] Review the debug-only Android navigation and Auth foundations. Connect email and password flows only after the M04 entry gate.
 - [ ] M04 entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before Android Auth integration.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.

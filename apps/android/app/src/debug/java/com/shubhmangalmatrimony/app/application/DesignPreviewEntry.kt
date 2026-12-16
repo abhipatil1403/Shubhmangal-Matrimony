@@ -12,9 +12,11 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Surface
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
+import com.shubhmangalmatrimony.app.core.settings.ThemeMode
+import com.shubhmangalmatrimony.app.preview.ScreenPreviewEntry
 
 @Composable
-internal fun DesignPreviewEntry() {
+internal fun DesignPreviewEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     SecondaryAction(stringResource(R.string.gallery_title), { open = true })
     if (open) {
@@ -22,6 +24,7 @@ internal fun DesignPreviewEntry() {
             Surface { Gallery { open = false } }
         }
     }
+    ScreenPreviewEntry(theme, onThemeSelected)
 }
 
 @Composable
