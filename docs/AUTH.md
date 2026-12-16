@@ -51,6 +51,8 @@ An opt-in debug APK wires the account and draft screens to disposable GoTrue and
 
 The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum password length, confirmation before password sign-in, refresh rotation, logout revocation, single-use PKCE recovery and password replacement. In the combined loopback stack, PostgREST verified account sync, password-only member entry, recovery denial, persistent self-drafts, stale edit rejection and cross-account read and write denial. Link expiry, wrong-app redirects, passwordless route denial and hosted email delivery remain release gates.
 
+With the isolated passwordless switch disabled, the confirmed test account received HTTP 422 `email_provider_disabled` from both `/magiclink` and email `/otp`. Its Mailpit inbox still contained only the confirmation email. The same run completed signup confirmation, PKCE recovery, the declaration and guarded submission. Hosted behavior requires separate evidence.
+
 1. Run `python -B supabase/tests/auth_mail_smoke.py --android-fixture` from the repository root with Docker running. Leave this terminal open until testing finishes and press Ctrl+C to clean up.
 2. Build `:app:assembleDebug` with `-PisolatedMemberApp=true` from `apps/android`. Install `app/build/outputs/apk/debug/app-debug.apk` on an isolated emulator.
 3. Run `adb -s <serial> reverse tcp:55431 tcp:55431` and `adb -s <serial> reverse tcp:55436 tcp:55436`. Open the local Mailpit inbox at `http://127.0.0.1:55434` and use only synthetic `@example.test` addresses. Copy the Mailpit verification link into the app, or run `python -B supabase/tests/android_member_smoke.py --serial <serial>` from the root on an English-language emulator.

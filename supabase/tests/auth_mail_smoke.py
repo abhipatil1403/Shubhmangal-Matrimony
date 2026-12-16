@@ -186,7 +186,10 @@ def exercise():
     check(request(AUTH, "/logout?scope=local", {}, confirmed["access_token"])[0] == 204,
           "Confirmation session was not revoked")
     for path, body in (("/magiclink", {"email": email}), ("/otp", {"email": email, "create_user": False})):
-        check(request(AUTH, path + redirect, body)[0] in (400, 403), "A passwordless email request was accepted")
+        status, response, _ = request(AUTH, path + redirect, body)
+        error = json.loads(response)
+        check(status == 422 and error.get("error_code") == "email_provider_disabled",
+              f"Passwordless route {path} did not reject via the disabled provider (HTTP {status})")
     status, inbox, _ = request(MAIL, "/api/v1/messages")
     check(status == 200 and sum(any(address["Address"] == email for address in message["To"])
                                 for message in json.loads(inbox)["messages"]) == 1,
@@ -365,7 +368,7 @@ def main(android_fixture):
                 pass
         else:
             exercise()
-            print("Confirmed signup, guarded drafts, rotation, logout, PKCE recovery, consent, privacy and member review status passed.")
+            print("Confirmed signup, passwordless request denial, guarded drafts, rotation, logout, PKCE recovery, consent, privacy and member review status passed.")
     finally:
         docker("rm", "-f", "-v", rest, auth, mail, database, check_result=False)
         docker("network", "rm", project, check_result=False)
