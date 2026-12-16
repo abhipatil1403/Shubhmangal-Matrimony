@@ -7,7 +7,7 @@
 - [x] M02 live schema reconciliation · Screen the founder's export, compare it with the archive, assemble an isolated native PostgreSQL baseline fixture, and prepare the [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql).
 - [x] M02 candidate validation · Install the clean candidate on isolated Supabase PostgreSQL with managed Auth and Storage schemas. Validate the guarded forward change and rollback, smoke-test loopback Auth and REST, and pass the PostgreSQL 17 CI workflow.
 - [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
-- [ ] M03.1 · Founder approved the redesign. The asset follow-up passed Android CI. Default-branch integration awaits the protected-branch approval. Retain physical-device, accessibility and regional copy checks.
+- [x] M03.1 · Founder approved the redesign and the exact fast-forward to `f504ec7`, including the CI-validated asset follow-up. GitHub `main` was verified at that commit. Retain physical-device, accessibility and regional copy checks.
 - [ ] Review the debug-only Android navigation and Auth foundations. Connect email and password flows only after the M04 entry gate.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.

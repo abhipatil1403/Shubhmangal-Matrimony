@@ -44,4 +44,4 @@ Validate cross-platform journeys in this order. Start with registration to profi
 
 - Supply the remaining redacted [Auth evidence](AUTH.md#remaining-dashboard-checks) and approve an SMTP arrangement before hosted signup or recovery. Default shared SMTP is limited to project-team addresses and two email sends per hour.
 - The exact M02 forward file is `supabase/candidates/20261216000200_security_hardening.sql` at accepted commit `743ad7bc6af4cdd663717e4109efd168d88dac2b`. Separate approval must cover this version, rollout window, restore readiness and operating owner. The [M02 release runbook](M02-RELEASE.md#approval-and-execution-sequence) specifies guards, compatibility, safe order, verification and compensating rollback.
-- The automated approval reviewer blocked the push to the default branch. The local Auth work branches from `f504ec7`. The founder can authorise the exact protected-main update in chat or merge through the repository's approved workflow.
+- The founder directly authorised the exact fast-forward from `743ad7b` to `f504ec7`. GitHub `main` was verified at `f504ec7`. The Auth work branches from that commit.
