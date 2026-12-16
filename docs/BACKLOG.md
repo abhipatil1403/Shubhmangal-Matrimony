@@ -17,7 +17,8 @@
 - [x] Verify the localized public enquiry form in Chromium, including consent and idempotent CRM persistence through the isolated gateway. Complete scoped staff access and production abuse controls before publishing.
 - [x] Verify persistent connection and message RPCs with accepted-only access, tied timestamp pagination and concurrent same-key sends. Complete Android chat and authenticated Realtime verification before claiming real-time delivery.
 - [x] Verify founder triage for private enquiries, current TOTP AAL2, audited detail reads and versioned close or do-not-contact transitions. Hosted provisioning remains a separate decision.
-- [ ] Validate private photos across the Android picker, trusted normalization, assigned reviewer moderation and member-visible review status. Document production cleanup, retention and the separate bucket configuration approval.
+- [x] Validate the Android picker, trusted normalization, private preview, submission and restored review state in isolation.
+- [ ] Verify integrated browser photo moderation and Android activation confirmation, then document hosted retention and the separate bucket configuration approval.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.
 - [ ] M04 hosted entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before enabling hosted Android Auth. See the [founder action package](HOSTED-FOUNDER-ACTIONS.md).

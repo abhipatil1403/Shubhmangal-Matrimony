@@ -30,11 +30,12 @@ class Device:
         return self.adb("shell", command)
 
     def node(self, label, last=False, attempts=6, editor=False):
+        labels = (label,) if isinstance(label, str) else label
         for _ in range(attempts):
             try:
                 dump = self.shell(f"rm -f {UI_XML}; uiautomator dump --compressed {UI_XML} >/dev/null; cat {UI_XML}")
                 root = ET.fromstring(dump)
-                matches = [n for n in root.iter("node") if label in (n.get("text"), n.get("content-desc"))]
+                matches = [n for n in root.iter("node") if n.get("text") in labels or n.get("content-desc") in labels]
                 if matches:
                     match = matches[-1] if last else matches[0]
                     if not editor:
@@ -123,16 +124,18 @@ class Device:
 
     def picker_image(self):
         for _ in range(8):
-            data = self.shell(f"rm -f {UI_XML}; uiautomator dump --compressed {UI_XML} >/dev/null; cat {UI_XML}")
             try:
+                data = self.shell(f"rm -f {UI_XML}; uiautomator dump --compressed {UI_XML} >/dev/null; cat {UI_XML}")
                 root = ET.fromstring(data)
-            except ET.ParseError:
+            except (subprocess.SubprocessError, ET.ParseError):
+                time.sleep(1)
                 continue
             for node in root.iter("node"):
                 if node.get("package") not in {"com.android.providers.media.module", "com.google.android.providers.media.module"}:
                     continue
                 edges = re.findall(r"\d+", node.get("bounds", ""))
-                if len(edges) == 4 and re.search(r"photo|image|picture", node.get("content-desc", ""), re.I):
+                thumbnail = node.get("resource-id", "").endswith("/icon_thumbnail")
+                if len(edges) == 4 and (thumbnail or re.search(r"photo|image|picture", node.get("content-desc", ""), re.I)):
                     left, top, right, bottom = map(int, edges)
                     if min(right - left, bottom - top) >= 80:
                         self.tap_node(node)
@@ -242,7 +245,7 @@ def submit_profile(device, photo_file=None):
 
 
 def upload_fixture_photo(device, photo_file):
-    device.tap_node(device.scroll_to("Profile photos"))
+    device.tap_node(device.scroll_to(("Private photos", "Profile photos")))
     device.picker_fixture(photo_file)
     device.picker_image()
     device.node("Primary photo")

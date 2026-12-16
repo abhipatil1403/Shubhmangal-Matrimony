@@ -57,6 +57,8 @@ The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum pa
 
 Hosted configuration requires verified HTTPS App Links for confirmation and recovery and a release build with an approved backend configuration. The default APK configuration continues to use the existing preview entry points.
 
+The API 34 emulator confirmed real password sign-in, a protected refresh record, draft restoration after force-stop, persistent editing, saved privacy settings, current policy acceptance, native private photo upload and preview, and restored submission status. The local scenario was recovered after UI automation and temporary service failures. Full device confirmation and recovery remain separate from the passing PKCE HTTP tests.
+
 ### Private Storage fixture
 
 Start `python -B supabase/tests/photo_storage_smoke.py --keep --worker tools/photo-worker/photo_worker.py` in an open terminal. Build the debug APK with `-PisolatedPhotoApp=true`. This installs the separate `com.shubhmangalmatrimony.app.photos` application so normal isolated sessions cannot be reused in the media fixture. Use `adb reverse` for `55437`, `55441` and `55446` with matching local and emulator ports. Mailpit is on `55444`. Select synthetic photos using the system picker. Review the processing and retention boundaries in the [local worker runbook](../tools/photo-worker/README.md).
