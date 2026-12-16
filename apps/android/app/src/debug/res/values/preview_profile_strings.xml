@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_data_consent">I agree to use my profile details for matchmaking.</string>
+    <string name="onboarding_data_consent_error">Confirm your consent before continuing.</string>
+    <string name="onboarding_photo">Profile photo</string>
+    <string name="onboarding_photo_body">Choose a sample photo to preview this step. The app only records that an image was selected for this draft.</string>
+    <string name="onboarding_photo_selected">Sample photo selected</string>
+    <string name="onboarding_pick_photo">Choose sample photo</string>
+    <string name="onboarding_remove_photo">Clear selection</string>
+    <string name="onboarding_edit">Edit draft</string>
+    <string name="onboarding_correction">Correction required</string>
+    <string name="onboarding_correction_body">In this example, the reviewer asks you to update your profile details before resubmitting.</string>
+    <string name="onboarding_approved">Profile approved</string>
+    <string name="onboarding_approved_body">This sample shows the approval state. Profile visibility depends on your preferences and eligibility.</string>
+    <string name="onboarding_preview_status">Preview another review status</string>
+</resources>

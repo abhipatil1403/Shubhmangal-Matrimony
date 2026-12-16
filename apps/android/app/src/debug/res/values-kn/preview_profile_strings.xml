@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_data_consent">ಜೀವನ ಸಂಗಾತಿ ಹುಡುಕಾಟಕ್ಕೆ ನನ್ನ ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು ಬಳಸಲು ನಾನು ಒಪ್ಪುತ್ತೇನೆ.</string>
+    <string name="onboarding_data_consent_error">ಮುಂದುವರಿಯುವ ಮೊದಲು ನಿಮ್ಮ ಸಮ್ಮತಿಯನ್ನು ದೃಢೀಕರಿಸಿ.</string>
+    <string name="onboarding_photo">ಪ್ರೊಫೈಲ್ ಫೋಟೋ</string>
+    <string name="onboarding_photo_body">ಈ ಹಂತವನ್ನು ನೋಡಲು ಮಾದರಿ ಫೋಟೋ ಆರಿಸಿ. ಈ ಕರಡಿಗೆ ಚಿತ್ರ ಆಯ್ಕೆಯಾಗಿದೆ ಎಂಬುದನ್ನು ಮಾತ್ರ ಆ್ಯಪ್ ದಾಖಲಿಸುತ್ತದೆ.</string>
+    <string name="onboarding_photo_selected">ಮಾದರಿ ಫೋಟೋ ಆಯ್ಕೆಯಾಗಿದೆ</string>
+    <string name="onboarding_pick_photo">ಮಾದರಿ ಫೋಟೋ ಆರಿಸಿ</string>
+    <string name="onboarding_remove_photo">ಆಯ್ಕೆ ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="onboarding_edit">ಕರಡು ತಿದ್ದಿ</string>
+    <string name="onboarding_correction">ತಿದ್ದುಪಡಿ ಅಗತ್ಯ</string>
+    <string name="onboarding_correction_body">ಈ ಉದಾಹರಣೆಯಲ್ಲಿ, ಮತ್ತೆ ಸಲ್ಲಿಸುವ ಮೊದಲು ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು ತಿದ್ದಲು ಪರಿಶೀಲಕರು ಕೇಳುತ್ತಾರೆ.</string>
+    <string name="onboarding_approved">ಪ್ರೊಫೈಲ್ ಅನುಮೋದಿಸಲಾಗಿದೆ</string>
+    <string name="onboarding_approved_body">ಇದು ಅನುಮೋದನೆಯ ಸ್ಥಿತಿಯ ಮಾದರಿ. ಪ್ರೊಫೈಲ್ ಗೋಚರತೆ ನಿಮ್ಮ ಆದ್ಯತೆಗಳು ಮತ್ತು ಅರ್ಹತೆಯನ್ನು ಅವಲಂಬಿಸಿದೆ.</string>
+    <string name="onboarding_preview_status">ಪರಿಶೀಲನೆಯ ಇನ್ನೊಂದು ಸ್ಥಿತಿ ನೋಡಿ</string>
+</resources>

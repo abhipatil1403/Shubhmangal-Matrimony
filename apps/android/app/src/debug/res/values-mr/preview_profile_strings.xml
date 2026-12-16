@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_data_consent">जोडीदार शोधण्यासाठी माझ्या प्रोफाइलची माहिती वापरण्यास मी सहमत आहे.</string>
+    <string name="onboarding_data_consent_error">पुढे जाण्यापूर्वी तुमची संमती द्या.</string>
+    <string name="onboarding_photo">प्रोफाइलचा फोटो</string>
+    <string name="onboarding_photo_body">हा टप्पा पाहण्यासाठी नमुना फोटो निवडा. या मसुद्यासाठी फोटो निवडला गेला एवढीच नोंद राहील.</string>
+    <string name="onboarding_photo_selected">नमुना फोटो निवडला</string>
+    <string name="onboarding_pick_photo">नमुना फोटो निवडा</string>
+    <string name="onboarding_remove_photo">निवड काढा</string>
+    <string name="onboarding_edit">मसुदा बदला</string>
+    <string name="onboarding_correction">दुरुस्ती आवश्यक</string>
+    <string name="onboarding_correction_body">या नमुन्यात, प्रोफाइल पुन्हा सादर करण्यापूर्वी माहिती सुधारण्यास सांगितले आहे.</string>
+    <string name="onboarding_approved">प्रोफाइल मंजूर</string>
+    <string name="onboarding_approved_body">हा मंजुरीच्या स्थितीचा नमुना आहे. शोधात प्रोफाइल दिसणे तुमच्या पसंती आणि पात्रतेवर अवलंबून आहे.</string>
+    <string name="onboarding_preview_status">पुनरावलोकनाची दुसरी स्थिती पाहा</string>
+</resources>
