@@ -10,6 +10,8 @@
 
 ## Before backend integration
 
+The reconciled `internal.sm_active_account()` checks the account ID and active status. Its definition does not distinguish a password session from a recovery session or consult Auth email confirmation. Keep member routing gated until the isolated combined Auth and Data API tests establish the server boundary for these cases. The Android recovery screen alone cannot enforce RPC restrictions.
+
 With authorised access, reconcile live metadata and dashboard settings against the archive through read-only inspection. Capture redacted evidence and stop on unexpected schema or credential issues. Confirm Auth settings for email confirmation and recovery, API schema exposure, grants, policies and bucket visibility. See the [archive reconciliation notes](../supabase/history/README.md).
 
 Use an isolated test environment with synthetic data to check anonymous denial, two users' cross-account reads and writes, underage and restricted accounts, current and withdrawn consent, staff claims, media access and block races. Structural catalog checks alone cover none of those runtime interactions. Founder approval is required for remote database changes and production deployment.

@@ -89,6 +89,14 @@ def verify(link):
     return urllib.parse.parse_qs(location.query)
 
 
+def methods(token):
+    # This is a fixture assertion over a token returned by local Auth.
+    # Application authorisation must use server-verified claims.
+    encoded = token.split(".")[1]
+    claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+    return {entry["method"] for entry in claims["amr"]}
+
+
 def exercise():
     email = "member-" + secrets.token_hex(5) + "@example.test"
     password = secrets.token_urlsafe(24)
@@ -109,6 +117,7 @@ def exercise():
     status, body, _ = request(AUTH, "/token?grant_type=password", signup)
     check(status == 200, "Confirmed member could not sign in")
     first = json.loads(body)
+    check("password" in methods(first["access_token"]), "Password session has no password authentication method")
     status, body, _ = request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": first["refresh_token"]})
     check(status == 200, "Refresh failed")
     rotated = json.loads(body)
@@ -126,10 +135,12 @@ def exercise():
     exchange = {"auth_code": code[0], "code_verifier": verifier}
     status, body, _ = request(AUTH, "/token?grant_type=pkce", exchange)
     check(status == 200, "Recovery PKCE exchange failed")
+    recovery_token = json.loads(body)["access_token"]
+    check("password" not in methods(recovery_token), "Recovery session claims password authentication")
     replay_status = request(AUTH, "/token?grant_type=pkce", exchange)[0]
     check(replay_status in (400, 401, 403, 404), f"Unexpected recovery replay response (HTTP {replay_status})")
     new_password = secrets.token_urlsafe(24)
-    check(request(AUTH, "/user", {"password": new_password}, json.loads(body)["access_token"], "PUT")[0] == 200,
+    check(request(AUTH, "/user", {"password": new_password}, recovery_token, "PUT")[0] == 200,
           "Password replacement failed")
     check(request(AUTH, "/token?grant_type=password", signup)[0] in (400, 401, 403),
           "Old password still signed in")
