@@ -41,12 +41,8 @@
     <string name="preview_interests">ಆಸಕ್ತಿಗಳು</string>
     <string name="preview_chats">ಚಾಟ್‌ಗಳು</string>
     <string name="preview_profile">ಪ್ರೊಫೈಲ್</string>
-    <string name="preview_discover_empty">ತೋರಿಸಲು ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ</string>
-    <string name="preview_discover_body">ಶಿಫಾರಸುಗಳು ಲಭ್ಯವಾದಾಗ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
     <string name="preview_search_empty">ಹುಡುಕಾಟದ ಫಲಿತಾಂಶಗಳಿಲ್ಲ</string>
-    <string name="preview_search_body">ಹುಡುಕಿದ ನಂತರ ಫಲಿತಾಂಶಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
     <string name="preview_interests_empty">ಇನ್ನೂ ಆಸಕ್ತಿಗಳಿಲ್ಲ</string>
-    <string name="preview_interests_body">ಸ್ವೀಕರಿಸಿದ ಮತ್ತು ಕಳುಹಿಸಿದ ಆಸಕ್ತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
     <string name="preview_chats_empty">ಇನ್ನೂ ಸಂಭಾಷಣೆಗಳಿಲ್ಲ</string>
     <string name="preview_chats_body">ಆಸಕ್ತಿ ಸ್ವೀಕರಿಸಿದ ನಂತರ ಸಂಭಾಷಣೆಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
 </resources>

@@ -46,7 +46,10 @@
     <string name="discovery_about">In their own words</string>
     <string name="discovery_no_saved">Your shortlist is empty</string>
     <string name="discovery_no_saved_body">Open a sample profile to add it here.</string>
-    <string name="discovery_summary">%1$d years · %2$s · %3$s</string>
+    <plurals name="discovery_summary">
+        <item quantity="one">%1$d year · %2$s · %3$s</item>
+        <item quantity="other">%1$d years · %2$s · %3$s</item>
+    </plurals>
     <string name="sample_anagha">Anagha</string>
     <string name="sample_nikhil">Nikhil</string>
     <string name="sample_pune">Pune</string>

@@ -41,12 +41,8 @@
     <string name="preview_interests">Interests</string>
     <string name="preview_chats">Chats</string>
     <string name="preview_profile">Profile</string>
-    <string name="preview_discover_empty">No profiles to show</string>
-    <string name="preview_discover_body">Recommendations appear here when available.</string>
     <string name="preview_search_empty">No search results</string>
-    <string name="preview_search_body">Results appear here after a search.</string>
     <string name="preview_interests_empty">No interests yet</string>
-    <string name="preview_interests_body">Received and sent interests appear here.</string>
     <string name="preview_chats_empty">No conversations yet</string>
     <string name="preview_chats_body">Conversations appear here after an interest is accepted.</string>
 </resources>

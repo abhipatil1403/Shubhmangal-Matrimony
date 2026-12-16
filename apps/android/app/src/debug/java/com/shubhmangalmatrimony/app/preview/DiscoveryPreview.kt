@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
@@ -111,12 +112,12 @@ internal fun SampleProfileDetail(
 internal fun SearchPreview(onBack: () -> Unit, onOpen: (SampleProfile) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var appliedQuery by rememberSaveable { mutableStateOf("") }
-    var city by rememberSaveable { mutableStateOf(0) }
-    var appliedCity by rememberSaveable { mutableStateOf(0) }
+    var city by rememberSaveable { mutableIntStateOf(0) }
+    var appliedCity by rememberSaveable { mutableIntStateOf(0) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var searched by rememberSaveable { mutableStateOf(false) }
     var savedQuery by rememberSaveable { mutableStateOf<String?>(null) }
-    var savedCity by rememberSaveable { mutableStateOf(0) }
+    var savedCity by rememberSaveable { mutableIntStateOf(0) }
 
     ScreenColumn {
         ScreenBack(onBack)
@@ -175,6 +176,6 @@ internal fun SearchPreview(onBack: () -> Unit, onOpen: (SampleProfile) -> Unit) 
 }
 
 @Composable
-private fun summary(profile: SampleProfile): String = stringResource(
-    R.string.discovery_summary, profile.age, stringResource(profile.city), stringResource(profile.work),
+private fun summary(profile: SampleProfile): String = pluralStringResource(
+    R.plurals.discovery_summary, profile.age, profile.age, stringResource(profile.city), stringResource(profile.work),
 )

@@ -46,7 +46,10 @@
     <string name="discovery_about">त्यांच्या शब्दांत</string>
     <string name="discovery_no_saved">तुमची निवड यादी रिकामी आहे</string>
     <string name="discovery_no_saved_body">येथे जोडण्यासाठी काल्पनिक प्रोफाइल उघडा.</string>
-    <string name="discovery_summary">वय %1$d · %2$s · %3$s</string>
+    <plurals name="discovery_summary">
+        <item quantity="one">वय %1$d · %2$s · %3$s</item>
+        <item quantity="other">वय %1$d · %2$s · %3$s</item>
+    </plurals>
     <string name="sample_anagha">अनघा</string>
     <string name="sample_nikhil">निखिल</string>
     <string name="sample_pune">पुणे</string>

@@ -46,7 +46,10 @@
     <string name="discovery_about">ಅವರ ಮಾತುಗಳಲ್ಲಿ</string>
     <string name="discovery_no_saved">ನಿಮ್ಮ ಆಯ್ಕೆಪಟ್ಟಿ ಖಾಲಿಯಾಗಿದೆ</string>
     <string name="discovery_no_saved_body">ಇಲ್ಲಿ ಸೇರಿಸಲು ಮಾದರಿ ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ.</string>
-    <string name="discovery_summary">%1$d ವರ್ಷ · %2$s · %3$s</string>
+    <plurals name="discovery_summary">
+        <item quantity="one">%1$d ವರ್ಷ · %2$s · %3$s</item>
+        <item quantity="other">%1$d ವರ್ಷ · %2$s · %3$s</item>
+    </plurals>
     <string name="sample_anagha">ಅನಘಾ</string>
     <string name="sample_nikhil">ನಿಖಿಲ್</string>
     <string name="sample_pune">ಪುಣೆ</string>

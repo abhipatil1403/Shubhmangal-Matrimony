@@ -7,6 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -38,7 +39,9 @@ internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLang
     val blocked = rememberSaveable { mutableStateOf(false) }
     val contactPending = rememberSaveable { mutableStateOf(false) }
     val messages = remember { mutableStateListOf<String>() }
-    val shortlist = rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    val shortlist = rememberSaveable(
+        stateSaver = listSaver<List<String>, String>(save = { it }, restore = { it.toList() }),
+    ) { mutableStateOf(emptyList()) }
     val active = MemberTab.entries.firstOrNull { tab ->
         entry?.destination?.hierarchy?.any { it.route == tab.name } == true
     } ?: MemberTab.Discover
@@ -62,7 +65,7 @@ internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLang
         ) {
             discoveryGraph(nav, shortlist, onClose) { profile ->
                 val names = shortlist.value
-                shortlist.value = ArrayList(if (profile.name in names) names - profile.name else names + profile.name)
+                shortlist.value = if (profile.name in names) names - profile.name else names + profile.name
             }
             navigation(startDestination = "profile/home", route = MemberTab.Profile.name) {
                 composable("profile/home") {
@@ -128,7 +131,7 @@ internal fun MemberPreview(onClose: () -> Unit, onAppearance: () -> Unit, onLang
 
 private fun NavGraphBuilder.discoveryGraph(
     nav: NavHostController,
-    shortlist: State<ArrayList<String>>,
+    shortlist: State<List<String>>,
     onClose: () -> Unit,
     toggleShortlist: (SampleProfile) -> Unit,
 ) {
@@ -153,7 +156,7 @@ private fun NavGraphBuilder.discoveryGraph(
 private fun NavGraphBuilder.profileRoutes(
     parent: String,
     nav: NavHostController,
-    shortlist: State<ArrayList<String>>,
+    shortlist: State<List<String>>,
     toggleShortlist: (SampleProfile) -> Unit,
 ) {
     SampleProfile.entries.forEach { profile ->
