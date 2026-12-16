@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">ಘಟಕಗಳ ಗ್ಯಾಲರಿ</string>
+    <string name="gallery_name">ಪ್ರದರ್ಶನದ ಹೆಸರು</string>
+    <string name="gallery_required">ಪ್ರದರ್ಶನದ ಹೆಸರನ್ನು ನಮೂದಿಸಿ.</string>
+    <string name="gallery_check">ಕ್ಷೇತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="gallery_confirmation">ದೃಢೀಕರಣದ ಪೂರ್ವವೀಕ್ಷಣೆ</string>
+    <string name="gallery_confirmation_detail">ಇದು ದೃಢೀಕರಣ ಸಂವಾದದ ಉದಾಹರಣೆ.</string>
+    <string name="gallery_sample_profile">ಮಾದರಿ ಪ್ರೊಫೈಲ್</string>
+    <string name="gallery_sample_details">ಪುಣೆ · ಎಂಜಿನಿಯರಿಂಗ್</string>
+    <string name="gallery_loading">ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ.</string>
+    <string name="gallery_empty">ಇನ್ನೂ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ</string>
+    <string name="gallery_empty_detail">ಹೊಸ ಪ್ರೊಫೈಲ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="gallery_offline">ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ</string>
+    <string name="gallery_offline_detail">ನವೀಕರಿಸಿದ ಫಲಿತಾಂಶಗಳಿಗೆ ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ.</string>
+    <string name="gallery_error">ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ</string>
+    <string name="gallery_error_detail">ಸಂಪರ್ಕ ಸ್ಥಿರವಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+</resources>

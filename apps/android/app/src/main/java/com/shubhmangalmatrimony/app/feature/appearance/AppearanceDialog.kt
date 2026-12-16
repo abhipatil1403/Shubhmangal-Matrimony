@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import com.shubhmangalmatrimony.app.core.design.Dimensions
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.Spacing
 import com.shubhmangalmatrimony.app.core.settings.ThemeMode
@@ -44,7 +44,7 @@ internal fun AppearanceDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = Dimensions.TouchTarget)
                             .selectable(selected, role = Role.RadioButton) { onThemeSelected(mode) },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -55,7 +55,7 @@ internal fun AppearanceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = Dimensions.TouchTarget)) {
                 Text(stringResource(R.string.done))
             }
         },

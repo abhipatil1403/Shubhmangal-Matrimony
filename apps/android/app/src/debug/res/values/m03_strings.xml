@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">Component gallery</string>
+    <string name="gallery_name">Display name</string>
+    <string name="gallery_required">Enter a display name.</string>
+    <string name="gallery_check">Validate field</string>
+    <string name="gallery_confirmation">Preview confirmation</string>
+    <string name="gallery_confirmation_detail">This example shows a confirmation dialog.</string>
+    <string name="gallery_sample_profile">Sample profile</string>
+    <string name="gallery_sample_details">Pune · Engineering</string>
+    <string name="gallery_loading">Retrieving profiles.</string>
+    <string name="gallery_empty">No profiles yet</string>
+    <string name="gallery_empty_detail">New profiles will appear here.</string>
+    <string name="gallery_offline">You’re offline</string>
+    <string name="gallery_offline_detail">Reconnect to see updated results.</string>
+    <string name="gallery_error">Profiles couldn’t load</string>
+    <string name="gallery_error_detail">Try again when your connection is stable.</string>
+</resources>

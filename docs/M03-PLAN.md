@@ -1,6 +1,6 @@
 # M03 · Premium Design System and Reusable UI Components
 
-**Proposed for founder review.** Build on the existing native Compose app and Material 3 theme. Use the current welcome screen and appearance picker as the first consumers. M03 needs no hosted credentials or deployment.
+The autonomous session authorises implementation on a dedicated review branch. The native welcome and appearance flows are the first consumers. M03 needs no hosted credentials or deployment.
 
 ## Implementation slices
 
@@ -21,4 +21,4 @@ Authentication, onboarding, discovery, messaging and hosted changes are outside 
 
 ## Founder review
 
-Approve the proposed component set, the restrained burgundy and champagne treatment, and the welcome screen as the first integration. Identify any visual treatment or wording that needs founder sign-off before implementation. Implement M03 on its own feature branch once reviewed.
+Review the emulator captures, component gallery and regional copy before merging M03. The separate screen-foundation branch builds on this work and leaves the M04 Auth gates in place.

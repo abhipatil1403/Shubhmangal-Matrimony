@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">घटक दालन</string>
+    <string name="gallery_name">दर्शवायचे नाव</string>
+    <string name="gallery_required">दर्शवायचे नाव भरा.</string>
+    <string name="gallery_check">माहिती तपासा</string>
+    <string name="gallery_confirmation">पुष्टीकरणाचा नमुना</string>
+    <string name="gallery_confirmation_detail">हा पुष्टीकरण संवादाचा नमुना आहे.</string>
+    <string name="gallery_sample_profile">नमुना प्रोफाइल</string>
+    <string name="gallery_sample_details">पुणे · अभियांत्रिकी</string>
+    <string name="gallery_loading">प्रोफाइल मिळवत आहोत.</string>
+    <string name="gallery_empty">अद्याप प्रोफाइल नाहीत</string>
+    <string name="gallery_empty_detail">नवीन प्रोफाइल येथे दिसतील.</string>
+    <string name="gallery_offline">इंटरनेट जोडणी नाही</string>
+    <string name="gallery_offline_detail">नवीन निकालांसाठी पुन्हा जोडणी करा.</string>
+    <string name="gallery_error">प्रोफाइल लोड झाले नाहीत</string>
+    <string name="gallery_error_detail">जोडणी स्थिर झाल्यावर पुन्हा प्रयत्न करा.</string>
+</resources>

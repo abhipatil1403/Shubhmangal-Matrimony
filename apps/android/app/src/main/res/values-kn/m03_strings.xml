@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_back">ಹಿಂದೆ</string>
+    <string name="ui_cancel">ರದ್ದುಮಾಡಿ</string>
+    <string name="ui_loading">ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
+</resources>
