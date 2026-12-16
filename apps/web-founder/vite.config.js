@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const auth = /^\/api\/auth\/v1\/(?:token\?grant_type=password|user|logout\?scope=local|factors\/[\da-f-]{36}\/(?:challenge|verify))$/;
-const rest = /^\/api\/rest\/v1\/rpc\/sm_(?:founder_review_staff|set_founder_review_staff)$/;
+const rest = /^\/api\/rest\/v1\/rpc\/sm_(?:founder_review_staff|set_founder_review_staff|founder_enquiry_queue|read_founder_enquiry|set_founder_enquiry_status)$/;
 const origin = "http://127.0.0.1:4177";
 
 function proxy(variable, fallback) {

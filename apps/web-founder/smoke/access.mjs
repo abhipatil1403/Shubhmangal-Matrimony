@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -17,6 +17,7 @@ const auth = origin("FOUNDER_SMOKE_AUTH_PORT", 55431);
 const mail = origin("FOUNDER_SMOKE_MAIL_PORT", 55434);
 const rest = origin("FOUNDER_SMOKE_REST_PORT", 55436);
 const suffix = randomBytes(5).toString("hex");
+const testEnquiries = process.env.FOUNDER_SMOKE_ENQUIRIES === "1";
 let stage = "fixture arguments";
 let browser;
 
@@ -99,6 +100,10 @@ try {
   check(portBinding.status === 0 && !portBinding.stdout.trim());
   stage = "candidate install";
   sql(readFileSync(new URL("../../../supabase/candidates/20261217000600_founder_staff.sql", import.meta.url), "utf8"));
+  if (testEnquiries) {
+    sql(readFileSync(new URL("../../../supabase/candidates/20261217000800_public_enquiries.sql", import.meta.url), "utf8"));
+    sql(readFileSync(new URL("../../../supabase/candidates/20261217001000_founder_enquiries.sql", import.meta.url), "utf8"));
+  }
   sql("NOTIFY pgrst, 'reload schema';");
 
   stage = "confirmed founder account and TOTP enrollment";
@@ -146,6 +151,49 @@ try {
   await page.getByText("Profile review access revoked.").waitFor();
   const [denied] = await request(rest, "/rpc/sm_staff_review_access", {}, reviewer.verified);
   check(denied.status === 403);
+
+  if (testEnquiries) {
+    stage = "public intake and scoped queue summaries";
+    const email = `founder-enquiry-${suffix}@example.test`;
+    const privateMessage = "Synthetic enquiry body for the private triage browser test.";
+    sql(`BEGIN;
+         SET LOCAL ROLE service_role;
+         SELECT set_config('request.jwt.claims','{"role":"service_role","iss":"shubhmangal-public-enquiry-fixture"}',true);
+         SELECT public.sm_submit_public_enquiry('${randomUUID()}', '${email}', 'Synthetic Enquirer', 'privacy',
+             '${privateMessage}', 'public-enquiry-1');
+         COMMIT;`);
+    const cursor = { p_before_time: null, p_before_id: null };
+    for (const token of [founder.token, reviewer.verified]) {
+      const [deniedQueue] = await request(rest, "/rpc/sm_founder_enquiry_queue", cursor, token);
+      check(deniedQueue.status === 403);
+    }
+    const [summary] = await ok(rest, "/rpc/sm_founder_enquiry_queue", cursor, founder.verified);
+    check(Object.keys(summary).length === 4 && summary.topic === "privacy" && summary.status === "new");
+    await page.getByRole("button", { name: "Public enquiries" }).click();
+    await page.getByRole("heading", { name: "Public enquiries" }).waitFor();
+    check(await page.getByText(email, { exact: true }).count() === 0);
+    check(await page.getByText(privateMessage, { exact: true }).count() === 0);
+    await page.getByRole("button", { name: "Open enquiry" }).click();
+    await page.getByText(privateMessage, { exact: true }).waitFor();
+    check(await page.getByText(email, { exact: true }).isVisible());
+
+    stage = "concurrent triage state and persistent decision";
+    await ok(rest, "/rpc/sm_set_founder_enquiry_status", {
+      p_lead: summary.lead_id, p_version: 1, p_expected_status: "new", p_status: "closed",
+    }, founder.verified);
+    await page.getByRole("button", { name: "Mark do not contact" }).click();
+    await page.getByRole("button", { name: "Confirm decision" }).click();
+    await page.getByText("This enquiry changed or is unavailable. Refresh the queue before continuing.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Refresh queue" }).click();
+    await page.getByText(/· Closed$/).waitFor();
+    await page.getByRole("button", { name: "Open enquiry" }).click();
+    await page.getByRole("button", { name: "Mark do not contact" }).click();
+    await page.getByRole("button", { name: "Confirm decision" }).click();
+    await page.getByText("Enquiry marked do not contact.").waitFor();
+    const [detail] = await ok(rest, "/rpc/sm_read_founder_enquiry", { p_lead: summary.lead_id }, founder.verified);
+    check(detail.status === "do_not_contact" && detail.triage_version === 3);
+    console.log("Founder enquiry browser smoke passed private scope, stale decision handling and persisted status.");
+  }
 
   stage = "mobile layout and sign-out";
   await page.setViewportSize({ width: 390, height: 844 });

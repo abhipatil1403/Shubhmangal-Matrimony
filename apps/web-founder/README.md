@@ -13,6 +13,14 @@ The console checks the selected account's UUID, current assignment ID and state 
 
 The Vite proxy serves isolated development only. Founder approval, a separately validated production gateway and hosted Auth verification are required before production bootstrap. The candidate seeds no identities, roster or permissions.
 
+## Public enquiry triage
+
+Install the [isolated enquiry intake candidate](../../supabase/candidates/20261217000800_public_enquiries.sql) and the [founder enquiry candidate](../../supabase/candidates/20261217001000_founder_enquiries.sql) in candidate order. Use the founder console's **Public enquiries** workspace or open `http://127.0.0.1:4177/?workspace=enquiries` to sign in directly to triage. The queue uses the existing founder operator allowlist and TOTP AAL2. Its summaries omit contacts and messages. Opening a specific enquiry retrieves its details and records an audit event.
+
+Closing an enquiry or marking it do not contact updates the linked lead. The console checks the status and version captured when the enquiry was opened before saving a decision. It records the change in lead activity and the audit log. This workspace has no outbound messaging or staff assignment actions. Hosted rollout requires separate approval, the hosted Auth checks, and the production intake and console gateways.
+
 ## Browser regression
 
 Install the pinned dependencies in both web workspaces. Start `python -B supabase/tests/auth_mail_smoke.py --android-fixture` from the repository root and run the console dev server. Set `FOUNDER_SMOKE_DB` to the fresh unpublished `sm-auth-…-db` container and `FOUNDER_BROWSER_PATH` to a local Chrome or Chromium executable. Run `npm run test:browser` from this workspace. The test installs the candidate, provisions only synthetic accounts on that fixture, and exercises sign-in, TOTP, grant, revoke and staff-token denial. Dispose of the fixture after the run. The script requires a fresh stack with no founder candidate installed.
+
+Set `FOUNDER_SMOKE_ENQUIRIES=1` before running the browser regression to also exercise a synthetic intake, private queue and detail, a stale decision and a persisted do-not-contact transition.

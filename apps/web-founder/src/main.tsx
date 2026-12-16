@@ -2,17 +2,24 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { founderApi, RequestError } from "./api.ts";
-import type { Factor, Session, StaffAccess } from "./api.ts";
+import type { Enquiry, EnquiryDecision, EnquiryDetail, Factor, Session, StaffAccess } from "./api.ts";
+import { EnquiryDesk } from "./EnquiryDesk.tsx";
 import "./style.css";
 
 const api = founderApi();
-type Screen = "sign-in" | "totp" | "staff";
+type Workspace = "staff" | "enquiries";
+type Screen = "sign-in" | "totp" | Workspace;
+const firstWorkspace = new URLSearchParams(window.location.search).get("workspace") === "enquiries" ? "enquiries" : "staff";
 
 function App() {
   const [screen, setScreen] = useState<Screen>("sign-in");
   const [factors, setFactors] = useState<Factor[]>([]);
   const [staff, setStaff] = useState<StaffAccess[]>([]);
   const [selected, setSelected] = useState<StaffAccess | null>(null);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [moreEnquiries, setMoreEnquiries] = useState(false);
+  const [enquiry, setEnquiry] = useState<EnquiryDetail | null>(null);
+  const [decision, setDecision] = useState<EnquiryDecision | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,14 +41,21 @@ function App() {
     setFactors([]);
     setStaff([]);
     setSelected(null);
+    setEnquiries([]);
+    setMoreEnquiries(false);
+    setEnquiry(null);
+    setDecision(null);
     setError("");
     setNotice("");
   }
 
   useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) clear(); };
     window.addEventListener("pagehide", clear);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       window.removeEventListener("pagehide", clear);
+      window.removeEventListener("pageshow", onPageShow);
       window.clearTimeout(timer.current);
     };
   }, []);
@@ -57,7 +71,7 @@ function App() {
     }, Math.max(0, active.expiresAt - Date.now()));
   }
 
-  async function perform(operation: "sign-in" | "verify" | "roster", run: (current: () => boolean) => Promise<void>) {
+  async function perform(operation: "sign-in" | "verify" | "roster" | "enquiries", run: (current: () => boolean) => Promise<void>) {
     if (pending.current) return;
     const started = generation.current;
     const current = () => generation.current === started;
@@ -70,11 +84,15 @@ function App() {
     } catch (failure) {
       if (!current()) return;
       if (failure instanceof RequestError) {
-        if (failure.code === "42501" || failure.status === 403 || (failure.status === 401 && operation === "roster")) {
+        if (failure.code === "42501" || failure.status === 403 || (failure.status === 401 && ["roster", "enquiries"].includes(operation))) {
           const former = session.current;
           clear();
           if (former) void api.signOut(former).catch(() => undefined);
           setError("Founder access could not be verified. Sign in with an authorized account.");
+        } else if (operation === "enquiries" && (failure.code === "40001" || failure.code === "P0002")) {
+          setDecision(null);
+          setEnquiry(null);
+          setError("This enquiry changed or is unavailable. Refresh the queue before continuing.");
         } else if (failure.code === "40001") {
           setSelected(null);
           setError("This assignment changed. Refresh staff access before making another change.");
@@ -133,11 +151,31 @@ function App() {
       const upgraded = await api.stepUp(active, String(values.get("factor")), String(values.get("code")));
       if (!current()) return;
       remember(upgraded);
-      const rows = await api.roster(upgraded);
+      await loadWorkspace(firstWorkspace, upgraded, current);
+    });
+  }
+
+  async function loadWorkspace(workspace: Workspace, active: Session, current: () => boolean) {
+    if (workspace === "enquiries") {
+      const rows = await api.enquiryQueue(active);
+      if (!current()) return;
+      setEnquiries(rows);
+      setMoreEnquiries(rows.length === 30);
+    } else {
+      const rows = await api.roster(active);
       if (!current()) return;
       setStaff(rows);
-      setScreen("staff");
-    });
+    }
+    setSelected(null);
+    setEnquiry(null);
+    setDecision(null);
+    setScreen(workspace);
+  }
+
+  function openWorkspace(workspace: Workspace) {
+    const active = session.current;
+    if (!active) return;
+    void perform(workspace === "staff" ? "roster" : "enquiries", (current) => loadWorkspace(workspace, active, current));
   }
 
   function refresh() {
@@ -164,6 +202,46 @@ function App() {
     });
   }
 
+  function refreshEnquiries(cursor?: Enquiry) {
+    const active = session.current;
+    if (!active) return;
+    if (!cursor) { setEnquiry(null); setDecision(null); }
+    void perform("enquiries", async (current) => {
+      const rows = await api.enquiryQueue(active, cursor);
+      if (!current()) return;
+      setEnquiries((previous) => cursor ? [...previous, ...rows] : rows);
+      setMoreEnquiries(rows.length === 30);
+    });
+  }
+
+  function openEnquiry(lead: string) {
+    const active = session.current;
+    if (!active) return;
+    setEnquiry(null);
+    setDecision(null);
+    void perform("enquiries", async (current) => {
+      const detail = await api.enquiry(active, lead);
+      if (current()) {
+        setEnquiry(detail);
+        setEnquiries((rows) => rows.map((row) => row.lead_id === lead ? { ...row, status: detail.status } : row));
+      }
+    });
+  }
+
+  function decideEnquiry() {
+    const active = session.current;
+    if (!active || !enquiry || !decision) return;
+    const reviewed = enquiry;
+    void perform("enquiries", async (current) => {
+      const update = await api.setEnquiryStatus(active, reviewed, decision);
+      if (!current()) return;
+      setEnquiry({ ...reviewed, ...update });
+      setEnquiries((rows) => rows.map((row) => row.lead_id === update.lead_id ? { ...row, status: update.status } : row));
+      setDecision(null);
+      setNotice(decision === "closed" ? "Enquiry closed." : "Enquiry marked do not contact.");
+    });
+  }
+
   async function signOut() {
     const active = session.current;
     clear();
@@ -175,14 +253,19 @@ function App() {
     }
   }
 
+  const workspaceOpen = screen === "staff" || screen === "enquiries";
   return <div className="layout">
     <header className="bar">
       <div className="wordmark">Shubhmangal <span>Matrimony</span></div>
       {screen !== "sign-in" && <button className="quiet" onClick={() => void signOut()}>Sign out</button>}
     </header>
-    <main className={screen === "staff" ? "workspace" : "entry"} aria-busy={busy}>
+    <main className={workspaceOpen ? "workspace" : "entry"} aria-busy={busy}>
       <p className="context">Founder console</p>
-      <h1 tabIndex={-1} ref={heading}>{screen === "sign-in" ? "Founder sign-in" : screen === "totp" ? "Verify your identity" : "Staff access"}</h1>
+      {workspaceOpen && <nav className="workspace-nav" aria-label="Founder workspaces">
+        <button className="quiet" aria-current={screen === "staff" ? "page" : undefined} disabled={busy} onClick={() => openWorkspace("staff")}>Staff access</button>
+        <button className="quiet" aria-current={screen === "enquiries" ? "page" : undefined} disabled={busy} onClick={() => openWorkspace("enquiries")}>Public enquiries</button>
+      </nav>}
+      <h1 tabIndex={-1} ref={heading}>{screen === "sign-in" ? "Founder sign-in" : screen === "totp" ? "Verify your identity" : screen === "staff" ? "Staff access" : "Public enquiries"}</h1>
       {error && <p className="alert" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
       {screen === "sign-in" && <form onSubmit={signIn}>
@@ -199,6 +282,9 @@ function App() {
         <label>Authenticator code<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></label>
         <button disabled={busy}>{busy ? "Verifying…" : "Verify and open console"}</button>
       </form>}
+      {screen === "enquiries" && <EnquiryDesk rows={enquiries} more={moreEnquiries} detail={enquiry} decision={decision} busy={busy}
+        refresh={refreshEnquiries} open={openEnquiry} close={() => { setEnquiry(null); setDecision(null); }}
+        choose={setDecision} save={decideEnquiry} />}
       {screen === "staff" && <>
         <div className="intro">
           <p>Manage who can review submitted member profiles.</p>
