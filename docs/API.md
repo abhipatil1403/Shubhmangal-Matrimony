@@ -33,6 +33,37 @@ The [guarded draft candidate](../supabase/candidates/20261217000200_member_draft
 | `sm_member_drafts()` | Lists the caller's owned drafts and drafts returned for correction. Returns `profile_id`, `display_name`, `birth_date`, `about_me`, `profile_version` and `profile_status`. |
 | `sm_save_member_draft` | Pass both `p_profile` and `p_version` as null to create. Send both values to update with `p_display_name`, `p_birth_date` and `p_about`. Returns the profile ID. Date of birth is fixed after creation. |
 
-Both calls require an active account with a confirmed email and a password session. Draft writes require self-ownership and an editable state. SQLSTATE `40001` indicates an edit conflict and requires reloading the draft. SQLSTATE `42501` denies access. The isolated Android app reloads the draft list after a successful save. The older profile endpoints still require separate review before client exposure.
+Both calls require an active account with a confirmed email and a password session. Draft writes require self-ownership and an editable state. SQLSTATE `40001` indicates an edit conflict and requires reloading the draft. SQLSTATE `42501` denies access. The isolated Android app reloads the draft list after a successful save.
+
+## Member submission and staff review
+
+Apply the isolated [submission candidate](../supabase/candidates/20261217000300_member_submission.sql) after member drafts. All six RPCs require an active, confirmed password session. Profile operations require self-ownership. The candidate removes direct authenticated execution from the five superseded write RPCs, including legacy submission. Existing clients must migrate to the guarded endpoints before hosted approval.
+
+| RPC | Contract |
+| --- | --- |
+| `sm_member_onboarding_catalog(p_city_query)` | Returns languages and up to 30 Indian cities matching a literal search of at least two characters. |
+| `sm_member_submission(p_profile)` | Returns status, version, saved basics, privacy flags and the two uniquely current policy references, hashes and acceptance flags. |
+| `sm_save_member_onboarding_basics` | Saves gender, marital status, language and city, plus optional height, against `p_profile` and `p_version`. Returns the new version. |
+| `sm_set_member_draft_privacy` | Saves discoverability, photo scope and three optional visibility flags against `p_profile` and `p_version`. Returns the new version. Defaults are non-discoverable, photos for connections and optional flags off. |
+| `sm_accept_member_policy(p_profile, p_policy)` | Records acceptance of the specified current policy. Repeated acceptance is safe. Android displays only the exact verified fixture policy in the isolated app. |
+| `sm_submit_member_profile(p_profile, p_version)` | Requires current terms and privacy consent and a complete adult profile. Returns the next version. Identical retries while still submitted return the original result. |
+
+The [staff review candidate](../supabase/candidates/20261217000400_staff_review.sql) requires an active account, confirmed email, explicit current `profile_review` assignment permission, password and TOTP authentication methods and AAL2. A reviewer can hold one open assignment. The review projection contains no exact birth date, contact details or Storage paths. The member can independently refresh their owned status through `sm_member_review_outcome`.
+
+| Staff operation | RPC |
+| --- | --- |
+| Check access and manage assigned work | `sm_staff_review_access()`, `sm_claim_staff_profile_review()`, `sm_staff_profile_reviews()` |
+| Load an assigned case | `sm_staff_profile_review(p_review)` |
+| Record an audited correction or approve activation | `sm_decide_staff_profile_review(p_review, p_version, p_decision, p_reason)` |
+
+Approval requires complete adult eligibility, current consent and an approved primary photo in private Storage. Correction uses a reason code, increments the version and returns the draft to the member. Activation preserves the member's discovery preference. PostgreSQL and isolated browser validation cover access and retry semantics. The browser regression uses a synthetic approved photo fixture. See the [verification workspace](../apps/web-staff/README.md).
+
+The [private member photos candidate](../supabase/candidates/20261217000500_private_member_photos.sql) adds six draft slots, isolated upload and trusted normalization. `sm_reserve_member_photo(p_profile, p_slot, p_request)` returns a server-owned upload path and a 15-minute expiry. The client sends a bounded JPEG to the exact private bucket path with upsert disabled, then calls `sm_finalize_member_photo(p_photo)`. `sm_member_photos(p_profile)` returns slot, status and an authorised normalized path where available. `sm_remove_member_photo(p_photo)` revokes access and queues cleanup.
+
+The worker reads raw objects using a server-only token, verifies and decodes the bytes, removes metadata and registers the immutable derivative. Members and assigned AAL2 reviewers can read only the admitted derivative through an authenticated Storage request. Signing, listing, unauthorized uploads and raw reads by members are denied. Reviewers use `sm_staff_review_photos(p_review)` and `sm_moderate_staff_review_photo(p_review, p_photo, p_decision)`. Activation requires a trusted approved primary image. Hosted service credentials stay server-side. See the [worker runbook](../tools/photo-worker/README.md).
+
+The [founder staff candidate](../supabase/candidates/20261217000600_founder_staff.sql) exposes `sm_founder_review_staff()` and `sm_set_founder_review_staff(p_account,p_state_token,p_assignment,p_grant)` to a separately provisioned founder with a password and TOTP AAL2 session. The target must be on the staff roster. A rotating state token and assignment ID bind each decision to the reviewed state. Revocation takes effect on the next privileged call and returns an open review to the queue. See the [founder workspace](../apps/web-founder/README.md).
+
+The [guarded discovery candidate](../supabase/candidates/20261217000700_member_discovery.sql) adds `sm_member_discover(p_profile,p_after,p_limit,p_city)`. It returns `profiles` containing ID, name, age, city ID and city label, with a UUID `next_cursor` or null. The caller supplies the same filter when paging. Both profiles must meet current adult publication and consent rules, bilateral age constraints, block checks and the trusted primary-photo requirement. The legacy `sm_discover(uuid,int)` keeps its projection and ordering with the stronger verified-member guard. Neither endpoint returns cross-member media paths.
 
 See the [Auth and Android session contract](AUTH.md) for local configuration and production gates.

@@ -101,7 +101,7 @@ def upgrade_totp(access):
     return upgraded
 
 
-def review_and_publish(database, owner, profile, photo, normalized_path):
+def review_and_publish(database, owner, another, profile, photo, normalized_path):
     catalog = member_rpc(owner, "sm_member_onboarding_catalog", {"p_city_query": "Fixture"})
     version = member_rpc(owner, "sm_save_member_onboarding_basics", {"p_profile": profile, "p_version": 1,
         "p_gender": "female", "p_marital": "never_married", "p_language": catalog["languages"][0]["id"],
@@ -147,6 +147,15 @@ def review_and_publish(database, owner, profile, photo, normalized_path):
     status, _ = storage_request(normalized_path, staff)
     smoke.check(status in (400, 401, 403, 404), f"Closed reviewer assignment retained photo access (HTTP {status})")
     print("Real GoTrue TOTP reviewer accessed an assigned photo, moderated it, activated the member, and lost photo access after closure.", flush=True)
+
+    query = {"p_profile": profile, "p_after": None, "p_limit": 1, "p_city": None}
+    discovered = member_rpc(owner, "sm_member_discover", query)
+    smoke.check(discovered == {"profiles": [], "next_cursor": None},
+                "Activated member did not receive a valid empty discovery page")
+    status, body, _ = smoke.request(smoke.REST, "/rpc/sm_member_discover", query, another)
+    smoke.check(status == 403 and json.loads(body).get("code") == "42501",
+                f"Foreign member discovery returned HTTP {status}")
+    print("PostgREST returned a valid empty discovery page to the activated member and denied a foreign member.", flush=True)
 
 
 def exercise(database, service, worker=None):
@@ -210,7 +219,7 @@ def exercise(database, service, worker=None):
         for raw in (path, source_path):
             status, _ = storage_request(raw.replace("/object/", "/object/authenticated/"), service)
             smoke.check(status in (400, 404), f"Worker left a raw JPEG in Storage (HTTP {status})")
-        review_and_publish(database, owner, profile, valid["photo_id"], normalized_path)
+        review_and_publish(database, owner, another, profile, valid["photo_id"], normalized_path)
     print("Real Supabase Storage rejected unowned, signed and wrong-type uploads and returned only authorized raw bytes to the fixture worker.", flush=True)
 
 
@@ -266,7 +275,8 @@ def main(keep, worker):
         smoke.wait_for(lambda: smoke.request(smoke.AUTH, "/health")[0] == 200, "Disposable Auth did not start")
         for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
                      "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql", "20261217000300_member_submission.sql",
-                     "20261217000400_staff_review.sql", "20261217000500_private_member_photos.sql"):
+                     "20261217000400_staff_review.sql", "20261217000500_private_member_photos.sql",
+                     "20261217000700_member_discovery.sql"):
             smoke.sql(database, file=smoke.SUPABASE / "candidates" / name)
         if keep or worker:
             smoke.sql(database, file=smoke.SUPABASE / "test-fixtures/member_onboarding.sql")

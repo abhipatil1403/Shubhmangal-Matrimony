@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photos">ಖಾಸಗಿ ಫೋಟೋಗಳು</string>
+    <string name="member_photo_scope">ಪರಿಶೀಲನೆಯ ಸಮಯದಲ್ಲಿ ನೀವು ಮತ್ತು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪರಿಶೀಲಿಸಲು ನೇಮಿಸಿದವರು ಮಾತ್ರ ಫೋಟೋಗಳನ್ನು ನೋಡಬಹುದು.</string>
+    <string name="member_photo_empty">ನಿಮ್ಮ ಇತ್ತೀಚಿನ, ಸ್ಪಷ್ಟವಾದ ಫೋಟೋವನ್ನು ಸೇರಿಸಿ.</string>
+    <string name="member_photo_add">ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="member_photo_primary">ಮುಖ್ಯ ಫೋಟೋ</string>
+    <string name="member_photo_position">ಫೋಟೋ %1$d</string>
+    <string name="member_photo_pending">ಪರಿಶೀಲನೆ ಬಾಕಿಯಿದೆ</string>
+    <string name="member_photo_processing">ಫೋಟೋವನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಸಂಸ್ಕರಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="member_photo_reserved">ಅಪ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ</string>
+    <string name="member_photo_approved">ಅನುಮೋದಿಸಲಾಗಿದೆ</string>
+    <string name="member_photo_rejected">ಫೋಟೋ ಬದಲಾಯಿಸಬೇಕು</string>
+    <string name="member_photo_retry">ಮತ್ತೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="member_photo_refresh">ಫೋಟೋದ ಸ್ಥಿತಿಯನ್ನು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="member_photo_remove">ಫೋಟೋ ತೆಗೆದುಹಾಕಿ</string>
+    <string name="member_photo_remove_detail">ಇದರ ನಂತರ ಈ ಫೋಟೋ ನಿಮಗೂ ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಪರಿಶೀಲಿಸುವವರಿಗೂ ಕಾಣಿಸುವುದಿಲ್ಲ.</string>
+    <string name="member_photo_preview">ಪ್ರೊಫೈಲ್‌ನ ಖಾಸಗಿ ಫೋಟೋ</string>
+    <string name="member_photo_invalid">ಬೆಂಬಲಿತ ಸ್ವರೂಪದ, ಕಡಿಮೆ ಗಾತ್ರದ ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="member_photo_unavailable">ಖಾಸಗಿ ಫೋಟೋಗಳು ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ.</string>
+    <string name="member_photo_close">ಫೋಟೋ ಮುಚ್ಚಿ</string>
+</resources>

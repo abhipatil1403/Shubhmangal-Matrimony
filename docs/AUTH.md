@@ -57,6 +57,10 @@ The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum pa
 
 Hosted configuration requires verified HTTPS App Links for confirmation and recovery and a release build with an approved backend configuration. The default APK configuration continues to use the existing preview entry points.
 
+### Private Storage fixture
+
+Start `python -B supabase/tests/photo_storage_smoke.py --keep --worker tools/photo-worker/photo_worker.py` in an open terminal. Build the debug APK with `-PisolatedPhotoApp=true`. This installs the separate `com.shubhmangalmatrimony.app.photos` application so normal isolated sessions cannot be reused in the media fixture. Use `adb reverse` for `55437`, `55441` and `55446` with matching local and emulator ports. Mailpit is on `55444`. Select synthetic photos using the system picker. Review the processing and retention boundaries in the [local worker runbook](../tools/photo-worker/README.md).
+
 The app receives only the project HTTPS URL and publishable key. Authenticate as the member and send the member's short-lived access token on protected calls. Keep database connection strings, role passwords, management tokens, service-role keys and secret keys out of the APK. Use the existing Kotlin app architecture and introduce network or storage dependencies when implementing the verified auth contract.
 
 Hold access tokens in memory where practical. Store refresh material only in app-private, backup-excluded storage, encrypted with an authenticated cipher and a key held in Android Keystore. Treat decryption failure as a signed-out state. Serialise refresh so concurrent requests cannot reuse a rotated token. Persist the replacement atomically, clear local credentials on logout or an unrecoverable session error, and avoid credentials in logs, analytics, links and screenshots. Verify offline restore and redirect/state validation in the chosen Android auth flow. [Supabase sessions](https://supabase.com/docs/guides/auth/sessions) · [Android Keystore](https://developer.android.com/privacy-and-security/keystore)

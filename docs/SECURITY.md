@@ -22,7 +22,7 @@ Production launch also requires founder review of policy copy, data retention an
 
 | Severity | Verified evidence | Required disposition |
 | --- | --- | --- |
-| High · audit access | The dedicated role has inherited access to six persistent large-object mutation routines through `PUBLIC`, including creation. The preflight used a read-only transaction and stopped at this finding. | Review and narrow shared grants through a founder-approved change, or obtain an approved redacted metadata export through a separate read-only route. Recheck effective privileges before inventory. |
+| High · audit access | The dedicated role has inherited access to six persistent large-object mutation routines through `PUBLIC`, including creation. The preflight used a read-only transaction and stopped at this finding. | The founder chose a redacted SQL Editor export. Leave shared privileges and the dedicated audit connection untouched. |
 | Low · inherited access | `PUBLIC` grants CONNECT and TEMPORARY. Two extension statistics views have SELECT ACLs, while the audit role lacks their schema's USAGE. | Keep extension data outside the audit scope. Recheck inherited ACLs if role membership or schema access changes. |
 
 The [live preflight](DATABASE.md#hosted-privilege-preflight--16-december-2026) records why the dedicated connection remains gated. The founder's SQL Editor export separately supplies live application metadata.
@@ -47,3 +47,11 @@ The export matched all 24 public RPC definitions and five internal helpers again
 The exported application RPCs use static SQL and an empty `search_path`. Member-role execution is granted on the 24 app RPCs and two internal RLS helpers, while the trigger and pair/chat helpers remain outside that grant. Both managed Storage buckets are private. Managed client ACLs on Storage coexist with the restrictive application policy. Verify the actual Supabase HTTP and signed-access paths before allowing uploads or issuing photo or verification links.
 
 The [M02 release review](M02-RELEASE.md) scopes the forward change and rollback. It requires a separate hosted approval and leaves shared `PUBLIC` grants, Supabase-managed owners, and hosted migration history untouched.
+
+## Isolated member and verifier controls
+
+The member-entry and onboarding RPCs check current account state, verified email and the password authentication method. The submission candidate removes direct client permission from the five obsolete write endpoints that could bypass those checks. Candidate tests cover foreign owners, recovery-only sessions, ambiguous and withdrawn consent, stale updates and duplicate submission. Guard review of the other archived RPC families remains required before wiring them to clients.
+
+Verification actions require the current `profile_review` permission, AAL2 and a TOTP authentication method on the request. Tests cover cross-reviewer denial, permission revocation, concurrent claims and idempotent decisions. Publication requires an adult profile, current consent and an approved private primary image. Member and staff receive distinct, bounded record projections.
+
+The isolated media boundary allows direct uploads only at a live reservation owned by the current member. Raw bytes are inaccessible to members and verifiers. Trusted normalization strips metadata and bounds JPEG decoding before making a separate derivative readable. Short-lived reservations, scoped authenticated delivery, absent signed-URL grants, and idempotent cleanup limit exposure. Hosted bucket compatibility, private asset retention, operational service credentials and the real hosted Storage request surface require separate approval and verification. The photo fixture records test evidence using synthetic media only.

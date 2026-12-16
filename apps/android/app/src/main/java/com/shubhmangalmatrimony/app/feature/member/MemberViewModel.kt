@@ -1,16 +1,30 @@
 package com.shubhmangalmatrimony.app.feature.member
 
+import android.content.ContentResolver
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.util.Base64
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.data.auth.BackendFailure
+import com.shubhmangalmatrimony.app.data.auth.DiscoveryProfile
 import com.shubhmangalmatrimony.app.data.auth.InvalidEmailLink
+import com.shubhmangalmatrimony.app.data.auth.InvalidPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberAccessDenied
 import com.shubhmangalmatrimony.app.data.auth.MemberAccount
 import com.shubhmangalmatrimony.app.data.auth.MemberDraft
+import com.shubhmangalmatrimony.app.data.auth.MemberPolicy
+import com.shubhmangalmatrimony.app.data.auth.MemberPhoto
+import com.shubhmangalmatrimony.app.data.auth.MemberPhotoEncoding
+import com.shubhmangalmatrimony.app.data.auth.MemberPrivacy
+import com.shubhmangalmatrimony.app.data.auth.MemberReviewOutcome
 import com.shubhmangalmatrimony.app.data.auth.MemberSession
 import com.shubhmangalmatrimony.app.data.auth.MemberSessions
+import com.shubhmangalmatrimony.app.data.auth.MemberSubmission
+import com.shubhmangalmatrimony.app.data.auth.OnboardingBasics
+import com.shubhmangalmatrimony.app.data.auth.OnboardingCatalog
 import com.shubhmangalmatrimony.app.data.auth.SupabasePasswordSessions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,9 +35,11 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.LocalDate
+import java.util.UUID
 
 internal enum class MemberPage {
     Restore, Welcome, SignIn, SignUp, Recover, ConfirmLink, RecoveryLink, NewPassword, Restricted, Drafts, EditDraft,
+    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover,
 }
 
 internal data class MemberUiState(
@@ -33,6 +49,16 @@ internal data class MemberUiState(
     val account: MemberAccount? = null,
     val drafts: List<MemberDraft> = emptyList(),
     val editing: MemberDraft? = null,
+    val submission: MemberSubmission? = null,
+    val outcome: MemberReviewOutcome? = null,
+    val catalog: OnboardingCatalog? = null,
+    val searched: Boolean = false,
+    val policy: MemberPolicy? = null,
+    val photos: List<MemberPhoto> = emptyList(),
+    val photoPreview: Bitmap? = null,
+    val canRetryUpload: Boolean = false,
+    val discoverProfiles: List<DiscoveryProfile> = emptyList(),
+    val discoverCursor: UUID? = null,
 )
 
 internal class MemberViewModel(
@@ -43,6 +69,8 @@ internal class MemberViewModel(
     val state = mutableState.asStateFlow()
     private var verifier: String? = null
     private var recovery: MemberSession? = null
+    val photosAvailable = api.photosAvailable
+    private var pendingPhoto: PendingPhoto? = null
 
     init { restore() }
 
@@ -51,11 +79,25 @@ internal class MemberViewModel(
     fun navigate(page: MemberPage) {
         if (state.value.busy) return
         val current = state.value
-        if (current.account != null && page !in setOf(MemberPage.Drafts, MemberPage.EditDraft)) return
-        if (current.account == null && page in setOf(MemberPage.Drafts, MemberPage.EditDraft)) return
+        if ((current.account != null) != (page in MEMBER_PAGES)) return
+        if (current.page == MemberPage.SetupPhotos) clearPendingPhoto()
+        if (page == MemberPage.Drafts && current.page == MemberPage.Setup) {
+            submit(current.page) { profileState() }
+            return
+        }
+        if (page == MemberPage.SetupBasics) {
+            if (current.page != MemberPage.Setup || current.submission == null) return
+            submit(current.page) {
+                val token = requireMemberToken()
+                current.copy(page = page, message = null, catalog = api.onboardingCatalog(token, ""), searched = false)
+            }
+            return
+        }
+        if (page in setOf(MemberPage.Setup, MemberPage.SetupPrivacy, MemberPage.SetupPolicy) && current.submission == null) return
         verifier = null
         recovery = null
-        mutableState.value = current.copy(page = page, message = null, editing = null)
+        mutableState.value = current.copy(page = page, message = null, editing = current.editing.takeUnless { page == MemberPage.Drafts },
+            photoPreview = null, canRetryUpload = false)
     }
 
     fun signIn(email: String, password: String) = submit(MemberPage.SignIn) {
@@ -126,9 +168,150 @@ internal class MemberViewModel(
 
     fun reloadDrafts() = submit(MemberPage.Drafts) { profileState() }
 
+    fun discover(reload: Boolean = true) {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (!photosAvailable || current.page !in setOf(MemberPage.Drafts, MemberPage.Discover)) return
+        val cursor = if (reload) null else current.discoverCursor ?: return
+        submit(current.page) {
+            val results = api.discover(requireMemberToken(), profile.profileId, cursor)
+            val profiles = if (reload) results.profiles else (current.discoverProfiles + results.profiles).distinctBy { it.id }
+            current.copy(page = MemberPage.Discover, discoverProfiles = profiles, discoverCursor = results.cursor, message = null)
+        }
+    }
+
+    fun openSetup() {
+        val current = state.value
+        val draft = current.editing ?: return
+        submit(MemberPage.EditDraft) {
+            val token = requireMemberToken()
+            current.copy(page = MemberPage.Setup, message = null, submission = api.submission(token, draft.id))
+        }
+    }
+
+    fun searchCities(query: String) {
+        val current = state.value
+        submit(MemberPage.SetupBasics) {
+            val token = requireMemberToken()
+            current.copy(catalog = api.onboardingCatalog(token, query), searched = true, message = null)
+        }
+    }
+
+    fun saveBasics(basics: OnboardingBasics) = updateSetup(MemberPage.SetupBasics) { token, profile, submission ->
+        api.saveBasics(token, profile.id, submission.version, basics)
+    }
+
+    fun savePrivacy(privacy: MemberPrivacy) = updateSetup(MemberPage.SetupPrivacy) { token, profile, submission ->
+        api.savePrivacy(token, profile.id, submission.version, privacy)
+    }
+
+    fun readPolicy(policy: MemberPolicy) {
+        val current = state.value
+        if (!current.busy && current.page == MemberPage.Setup && current.submission?.policies?.contains(policy) == true) {
+            mutableState.value = current.copy(page = MemberPage.SetupPolicy, policy = policy, message = null)
+        }
+    }
+
+    fun acceptPolicy() {
+        val policy = state.value.policy?.takeIf { it.fixtureDocument() != null } ?: return
+        updateSetup(MemberPage.SetupPolicy) { token, profile, _ -> api.acceptPolicy(token, profile.id, policy.id) }
+    }
+
+    fun submitProfile() {
+        val current = state.value
+        val profile = current.editing ?: return
+        val submission = current.submission ?: return
+        submit(MemberPage.Setup) {
+            api.submitProfile(requireMemberToken(), profile.id, submission.version)
+            profileState().copy(message = R.string.member_submitted)
+        }
+    }
+
+    fun openPhotos() {
+        val current = state.value
+        val profile = current.editing ?: return
+        if (!photosAvailable) return
+        submit(MemberPage.Setup) {
+            val photos = api.photos(requireMemberToken(), profile.id)
+            current.copy(page = MemberPage.SetupPhotos, photos = photos, photoPreview = null, message = null)
+        }
+    }
+
+    fun reloadPhotos() = photoAction { _, _ -> Unit }
+
+    fun selectPhoto(resolver: ContentResolver, uri: Uri) {
+        val state = state.value
+        val slot = (0..5).firstOrNull { position -> state.photos.none { it.slot == position } } ?: return
+        photoAction { token, profile ->
+            val jpeg = try {
+                MemberPhotoEncoding.normalize(resolver, uri)
+            } catch (_: SecurityException) {
+                throw InvalidPhoto()
+            } catch (_: IllegalArgumentException) {
+                throw InvalidPhoto()
+            }
+            val photo = PendingPhoto(slot, UUID.randomUUID(), jpeg)
+            pendingPhoto = photo
+            uploadPhoto(token, profile, photo)
+        }
+    }
+
+    fun retryPhoto() {
+        val photo = pendingPhoto ?: return
+        photoAction { token, profile -> uploadPhoto(token, profile, photo) }
+    }
+
+    private fun uploadPhoto(token: String, profile: UUID, photo: PendingPhoto) {
+        api.uploadPhoto(token, profile, photo.slot, photo.requestId, photo.jpeg)
+        clearPendingPhoto()
+    }
+
+    fun removePhoto(photo: MemberPhoto) = photoAction { token, _ ->
+        api.removePhoto(token, photo.id)
+        clearPendingPhoto()
+    }
+
+    fun viewPhoto(photo: MemberPhoto) {
+        val state = state.value
+        if (photo !in state.photos || photo.downloadPath == null) return
+        submit(MemberPage.SetupPhotos) {
+            val bytes = api.downloadPhoto(requireMemberToken(), photo)
+            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: throw InvalidPhoto()
+            state.copy(photoPreview = bitmap, message = null)
+        }
+    }
+
+    fun closePhotoPreview() {
+        val current = state.value
+        if (!current.busy) mutableState.value = current.copy(photoPreview = null)
+    }
+
+    private fun photoAction(action: (String, UUID) -> Unit) {
+        val current = state.value
+        val profile = current.editing ?: return
+        submit(MemberPage.SetupPhotos) {
+            val token = requireMemberToken()
+            action(token, profile.id)
+            current.copy(photos = api.photos(token, profile.id), photoPreview = null, canRetryUpload = false, message = null)
+        }
+    }
+
+    private fun updateSetup(page: MemberPage, action: (String, MemberDraft, MemberSubmission) -> Unit) {
+        val current = state.value
+        val profile = current.editing ?: return
+        val submission = current.submission ?: return
+        submit(page) {
+            val token = requireMemberToken()
+            action(token, profile, submission)
+            current.copy(page = MemberPage.Setup, submission = api.submission(token, profile.id),
+                policy = null, message = R.string.member_setup_updated)
+        }
+    }
+
     fun signOut() {
         val page = state.value.page
         submit(page) {
+            clearPendingPhoto()
             try {
                 sessions.signOut()
                 MemberUiState(page = MemberPage.Welcome)
@@ -147,10 +330,13 @@ internal class MemberViewModel(
                 try {
                     action()
                 } catch (_: MemberAccessDenied) {
+                    clearPendingPhoto()
                     try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                     MemberUiState(page = MemberPage.Restricted)
                 } catch (_: InvalidEmailLink) {
                     previous.copy(busy = false, message = R.string.member_invalid_link)
+                } catch (_: InvalidPhoto) {
+                    previous.copy(busy = false, message = R.string.member_photo_invalid)
                 } catch (failure: BackendFailure) {
                     val message = when {
                         failure.reason == "email_not_confirmed" -> R.string.member_confirm_first
@@ -158,17 +344,22 @@ internal class MemberViewModel(
                         failure.reason in setOf("bad_code_verifier", "flow_state_not_found", "flow_state_expired", "otp_expired") -> R.string.member_invalid_link
                         failure.reason == "same_password" -> R.string.member_same_password
                         failure.reason in setOf("40001", "23505") -> R.string.member_edit_conflict
+                        failure.reason == "55000" && page == MemberPage.SetupPhotos -> R.string.member_photo_unavailable
+                        failure.reason == "55000" -> R.string.member_policy_unavailable
                         failure.status == 429 -> R.string.member_wait_retry
                         else -> R.string.member_retry
                     }
                     if (failure.reason == "40001" || failure.reason == "23505") {
-                        previous.copy(page = MemberPage.Drafts, busy = false, message = message)
+                        clearPendingPhoto()
+                        previous.copy(page = MemberPage.Drafts, busy = false, message = message, photoPreview = null,
+                            canRetryUpload = false)
                     } else if (failure.status in setOf(401, 403) && previous.account != null) {
+                        clearPendingPhoto()
                         try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                         MemberUiState(page = MemberPage.SignIn, message = R.string.member_session_ended)
-                    } else previous.copy(busy = false, message = message)
+                    } else previous.copy(busy = false, message = message, canRetryUpload = pendingPhoto != null)
                 } catch (_: IOException) {
-                    previous.copy(busy = false, message = R.string.member_retry)
+                    previous.copy(busy = false, message = R.string.member_retry, canRetryUpload = pendingPhoto != null)
                 }
             }
         }
@@ -176,7 +367,14 @@ internal class MemberViewModel(
 
     private fun profileState(): MemberUiState {
         val token = sessions.accessToken() ?: return MemberUiState(page = MemberPage.Welcome)
-        return MemberUiState(page = MemberPage.Drafts, account = api.member(token), drafts = api.drafts(token))
+        return MemberUiState(page = MemberPage.Drafts, account = api.member(token), drafts = api.drafts(token),
+            outcome = api.reviewOutcome(token))
+    }
+
+    private fun requireMemberToken(): String {
+        val token = sessions.accessToken() ?: throw BackendFailure(401, "session_expired")
+        api.member(token)
+        return token
     }
 
     private fun revokeEmailSession(session: MemberSession) {
@@ -185,4 +383,16 @@ internal class MemberViewModel(
 
     private fun encode(bytes: ByteArray): String =
         Base64.encodeToString(bytes, Base64.NO_WRAP or Base64.NO_PADDING or Base64.URL_SAFE)
+
+    private fun clearPendingPhoto() {
+        pendingPhoto?.jpeg?.fill(0)
+        pendingPhoto = null
+    }
+
+    private data class PendingPhoto(val slot: Int, val requestId: UUID, val jpeg: ByteArray)
+
+    private companion object {
+        val MEMBER_PAGES = setOf(MemberPage.Drafts, MemberPage.EditDraft, MemberPage.Setup,
+            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos, MemberPage.Discover)
+    }
 }

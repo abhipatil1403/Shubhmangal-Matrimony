@@ -28,12 +28,14 @@ internal class MemberAccessDenied : IOException()
 internal class SupabasePasswordSessions private constructor(
     private val authBase: URI,
     private val rpcBase: URI,
+    private val storageBase: URI?,
     private val publishableKey: String?,
     private val localCallback: URI?,
 ) : PasswordSessionApi {
     constructor(projectUrl: String, publishableKey: String) : this(
         project(projectUrl).resolve("/auth/v1/"),
         project(projectUrl).resolve("/rest/v1/rpc/"),
+        project(projectUrl).resolve("/storage/v1/"),
         publishableKey,
         null,
     ) {
@@ -129,6 +131,101 @@ internal class SupabasePasswordSessions private constructor(
         call(rpcBase.resolve("sm_save_member_draft"), body, accessToken)
     }
 
+    fun submission(token: String, profile: UUID): MemberSubmission = decode {
+        MemberSubmission(JSONObject(rpc("sm_member_submission", token, JSONObject().put("p_profile", profile.toString()))))
+    }
+
+    fun onboardingCatalog(token: String, query: String): OnboardingCatalog = decode {
+        OnboardingCatalog(JSONObject(rpc("sm_member_onboarding_catalog", token, JSONObject().put("p_city_query", query))))
+    }
+
+    fun saveBasics(token: String, profile: UUID, version: Int, basics: OnboardingBasics) {
+        rpc("sm_save_member_onboarding_basics", token, basics.request().putProfile(profile, version))
+    }
+
+    fun savePrivacy(token: String, profile: UUID, version: Int, privacy: MemberPrivacy) {
+        rpc("sm_set_member_draft_privacy", token, privacy.request().putProfile(profile, version))
+    }
+
+    fun acceptPolicy(token: String, profile: UUID, policy: UUID) {
+        rpc("sm_accept_member_policy", token, JSONObject().put("p_profile", profile.toString()).put("p_policy", policy.toString()))
+    }
+
+    fun submitProfile(token: String, profile: UUID, version: Int) {
+        rpc("sm_submit_member_profile", token, JSONObject().putProfile(profile, version))
+    }
+
+    fun reviewOutcome(token: String): MemberReviewOutcome? = decode {
+        val response = rpc("sm_member_review_outcome", token, JSONObject())
+        if (response == "null") null else MemberReviewOutcome(JSONObject(response))
+    }
+
+    val photosAvailable: Boolean get() = storageBase != null
+
+    fun discover(token: String, profile: UUID, cursor: UUID?): DiscoveryPage = decode {
+        val body = JSONObject().put("p_profile", profile.toString()).put("p_after", cursor?.toString() ?: JSONObject.NULL)
+        DiscoveryPage(JSONObject(rpc("sm_member_discover", token, body)))
+    }
+
+    fun photos(token: String, profile: UUID): List<MemberPhoto> = decode {
+        val rows = JSONArray(rpc("sm_member_photos", token, JSONObject().put("p_profile", profile.toString())))
+        List(rows.length()) { MemberPhoto(rows.getJSONObject(it)) }
+    }
+
+    fun uploadPhoto(token: String, profile: UUID, slot: Int, requestId: UUID, jpeg: ByteArray) {
+        val body = JSONObject().put("p_profile", profile.toString()).put("p_slot", slot).put("p_request", requestId.toString())
+        val reservation = decode { MemberPhotoReservation(JSONObject(rpc("sm_reserve_member_photo", token, body))) }
+        val uri = checkNotNull(storageBase).resolve("object/$PROFILE_MEDIA_BUCKET/${reservation.uploadPath}")
+        val upload = connection(uri)
+        try {
+            upload.requestMethod = "POST"
+            upload.doOutput = true
+            authorize(upload, token)
+            upload.setRequestProperty("Content-Type", "image/jpeg")
+            upload.setRequestProperty("x-upsert", "false")
+            upload.setRequestProperty("Cache-Control", "no-store")
+            upload.setFixedLengthStreamingMode(jpeg.size)
+            upload.outputStream.use { it.write(jpeg) }
+            if (upload.responseCode !in 200..299 && upload.responseCode != 409) throw BackendFailure(upload.responseCode, null)
+        } finally {
+            upload.disconnect()
+        }
+        rpc("sm_finalize_member_photo", token, JSONObject().put("p_photo", reservation.id.toString()))
+    }
+
+    fun removePhoto(token: String, photo: UUID) {
+        rpc("sm_remove_member_photo", token, JSONObject().put("p_photo", photo.toString()))
+    }
+
+    fun downloadPhoto(token: String, photo: MemberPhoto): ByteArray {
+        val path = photo.downloadPath ?: throw InvalidPhoto()
+        val download = connection(checkNotNull(storageBase).resolve("object/authenticated/$PROFILE_MEDIA_BUCKET/$path"))
+        try {
+            authorize(download, token)
+            if (download.responseCode != 200) throw BackendFailure(download.responseCode, null)
+            if (download.contentType?.substringBefore(';') != "image/jpeg") throw InvalidPhoto()
+            return download.inputStream.use { input ->
+                val limit = MemberPhotoEncoding.maximumUploadBytes
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(16_384)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (output.size() + count > limit) throw InvalidPhoto()
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
+            }
+        } finally {
+            download.disconnect()
+        }
+    }
+
+    private fun rpc(name: String, token: String, body: JSONObject): String = call(rpcBase.resolve(name), body, token)
+
+    private fun JSONObject.putProfile(profile: UUID, version: Int) =
+        put("p_profile", profile.toString()).put("p_version", version)
+
     private fun parseSession(response: String): MemberSession = decode {
         val json = JSONObject(response)
         val access = json.getString("access_token")
@@ -155,8 +252,7 @@ internal class SupabasePasswordSessions private constructor(
             connection.requestMethod = method
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
-            publishableKey?.let { connection.setRequestProperty("apikey", it) }
-            accessToken?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
+            authorize(connection, accessToken)
             val payload = body.toString().encodeToByteArray()
             connection.setFixedLengthStreamingMode(payload.size)
             connection.outputStream.use { it.write(payload) }
@@ -172,6 +268,11 @@ internal class SupabasePasswordSessions private constructor(
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun authorize(connection: HttpURLConnection, accessToken: String?) {
+        publishableKey?.let { connection.setRequestProperty("apikey", it) }
+        accessToken?.let { connection.setRequestProperty("Authorization", "Bearer $it") }
     }
 
     private fun java.io.Reader.readLimited(): String {
@@ -226,9 +327,11 @@ internal class SupabasePasswordSessions private constructor(
             require(path.isEmpty() || path == "/")
         }
 
-        fun isolated() = SupabasePasswordSessions(
-            URI("http://127.0.0.1:55431/"), URI("http://127.0.0.1:55436/rpc/"),
-            null, URI("http://127.0.0.1:55435/auth/callback"),
+        fun isolated(photos: Boolean = false) = SupabasePasswordSessions(
+            URI("http://127.0.0.1:${if (photos) 55441 else 55431}/"),
+            URI("http://127.0.0.1:${if (photos) 55446 else 55436}/rpc/"),
+            if (photos) URI("http://127.0.0.1:55437/") else null,
+            null, URI("http://127.0.0.1:${if (photos) 55445 else 55435}/auth/callback"),
         )
     }
 }

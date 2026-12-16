@@ -39,7 +39,8 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
     val state by model.state.collectAsStateWithLifecycle()
     val goBack = {
         model.navigate(when (state.page) {
-            MemberPage.EditDraft -> MemberPage.Drafts
+            MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover -> MemberPage.Drafts
+            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos -> MemberPage.Setup
             MemberPage.SignUp, MemberPage.Recover, MemberPage.ConfirmLink,
             MemberPage.RecoveryLink, MemberPage.NewPassword -> MemberPage.SignIn
             else -> MemberPage.Welcome
@@ -80,11 +81,31 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                 }
                 MemberPage.Drafts -> {
                     ScreenHeading(stringResource(R.string.member_drafts))
+                    val outcome = state.outcome
+                    when (outcome?.status) {
+                        "submitted" -> StatusPanel(stringResource(R.string.member_submitted), stringResource(R.string.member_submitted_detail))
+                        "under_review" -> StatusPanel(stringResource(R.string.member_under_review), stringResource(R.string.member_submitted_detail))
+                        "active" -> {
+                            StatusPanel(stringResource(R.string.member_profile_active), stringResource(R.string.member_profile_active_detail))
+                            if (model.photosAvailable) PrimaryAction(stringResource(R.string.member_discover), { model.discover() },
+                                Modifier.fillMaxWidth(), loading = state.busy)
+                        }
+                        "correction_required" -> {
+                            val detail = when (outcome.reason) {
+                                "profile_photograph" -> R.string.member_correction_photograph
+                                "policy_consent" -> R.string.member_correction_consent
+                                else -> R.string.member_correction_information
+                            }
+                            StatusPanel(stringResource(R.string.member_correction), stringResource(detail))
+                        }
+                    }
                     if (state.drafts.isEmpty()) {
-                        IconTile(BrandIcon.Profile)
-                        StatusPanel(stringResource(R.string.member_no_draft), stringResource(R.string.member_draft_summary))
-                        PrimaryAction(stringResource(R.string.welcome_create), { model.edit(null) },
-                            Modifier.fillMaxWidth(), enabled = !state.busy)
+                        if (outcome == null) {
+                            IconTile(BrandIcon.Profile)
+                            StatusPanel(stringResource(R.string.member_no_draft), stringResource(R.string.member_draft_summary))
+                            PrimaryAction(stringResource(R.string.welcome_create), { model.edit(null) },
+                                Modifier.fillMaxWidth(), enabled = !state.busy)
+                        }
                     } else {
                         state.drafts.forEach { draft ->
                             SettingsRow(draft.name, BrandIcon.Profile, stringResource(
@@ -96,11 +117,45 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                     TextButton(model::signOut, enabled = !state.busy) { Text(stringResource(R.string.member_sign_out)) }
                     if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
-                MemberPage.EditDraft -> DraftEditor(state.editing, state.busy, model::save)
+                MemberPage.EditDraft -> {
+                    DraftEditor(state.editing, state.busy, model::save)
+                    if (state.editing != null) SecondaryAction(stringResource(R.string.member_continue_setup), model::openSetup,
+                        Modifier.fillMaxWidth())
+                }
+                MemberPage.Setup -> state.submission?.let { SubmissionOverview(it, state.busy, model) }
+                MemberPage.SetupBasics -> state.submission?.let {
+                    BasicsForm(it.basics, state.catalog, state.searched, state.busy, model::searchCities, model::saveBasics)
+                }
+                MemberPage.SetupPrivacy -> state.submission?.let { PrivacyForm(it.privacy, state.busy, model::savePrivacy) }
+                MemberPage.SetupPolicy -> state.policy?.let { PolicyDocument(it, state.busy, model::acceptPolicy) }
+                MemberPage.SetupPhotos -> PhotoSetup(state, model)
+                MemberPage.Discover -> DiscoverProfiles(state, model)
                 MemberPage.Welcome -> Unit
             }
         }
     }
+}
+
+@Composable
+private fun DiscoverProfiles(state: MemberUiState, model: MemberViewModel) {
+    ScreenHeading(stringResource(R.string.member_discover))
+    if (state.discoverProfiles.isEmpty()) {
+        StatusPanel(stringResource(R.string.member_discover_empty), stringResource(R.string.member_discover_empty_detail))
+    } else {
+        state.discoverProfiles.forEach { profile ->
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.XSmall)) {
+                Text(profile.name, style = MaterialTheme.typography.titleLarge)
+                Text(listOfNotNull(stringResource(R.string.member_discover_age, profile.age), profile.city).joinToString(" · "),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            HorizontalDivider()
+        }
+    }
+    if (state.discoverCursor != null) {
+        PrimaryAction(stringResource(R.string.member_discover_more), { model.discover(reload = false) }, Modifier.fillMaxWidth(),
+            loading = state.busy)
+    }
+    TextButton({ model.discover() }, enabled = !state.busy) { Text(stringResource(R.string.member_discover_reload)) }
 }
 
 @Composable
@@ -177,6 +232,7 @@ private fun EmailLink(state: MemberUiState, model: MemberViewModel) {
     ))
     Text(stringResource(R.string.member_mailpit_link))
     FormField(stringResource(R.string.member_link_label), link, { link = it.take(2_048) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         visualTransformation = PasswordVisualTransformation())
     PrimaryAction(stringResource(R.string.member_open_link), { model.submitLink(link) },
         Modifier.fillMaxWidth(), enabled = link.isNotBlank(), loading = state.busy)

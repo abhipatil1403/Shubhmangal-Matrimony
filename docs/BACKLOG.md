@@ -9,6 +9,11 @@
 - [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
 - [x] M03.1 · Founder approved the redesign and the exact fast-forward to `f504ec7`, including the CI-validated asset follow-up. GitHub `main` was verified at that commit. Retain physical-device, accessibility and regional copy checks.
 - [ ] Validate the opt-in Android Auth and self-draft flow on the isolated stack, including device restore and recovery. Enable hosted wiring after the M04 entry gate.
+- [x] Verify guarded draft basics, current policy consent, privacy and member review state through isolated Auth and PostgREST.
+- [x] Verify the isolated staff claim, correction, resubmission and activation journey in Chromium. Complete hosted staff provisioning separately.
+- [x] Verify founder grant and revocation for the allowlisted verifier role through GoTrue TOTP and the real browser console. Keep hosted bootstrap and additional staff roles pending.
+- [x] Validate guarded discovery eligibility and stable pagination on native PostgreSQL. Verify the opt-in Android list and detail navigation before marking discovery complete.
+- [ ] Validate private photos across the Android picker, trusted normalization, assigned reviewer moderation and member-visible review status. Document production cleanup, retention and the separate bucket configuration approval.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.
 - [ ] M04 hosted entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before enabling hosted Android Auth. See the [founder action package](HOSTED-FOUNDER-ACTIONS.md).

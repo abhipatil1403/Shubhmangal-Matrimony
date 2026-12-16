@@ -23,8 +23,11 @@ android {
 
     buildTypes {
         named("debug") {
+            val photoFixture = providers.gradleProperty("isolatedPhotoApp").orNull == "true"
             buildConfigField("boolean", "ISOLATED_MEMBER_APP",
-                providers.gradleProperty("isolatedMemberApp").map { (it == "true").toString() }.getOrElse("false"))
+                (photoFixture || providers.gradleProperty("isolatedMemberApp").orNull == "true").toString())
+            buildConfigField("boolean", "ISOLATED_PHOTO_APP", photoFixture.toString())
+            if (photoFixture) applicationIdSuffix = ".photos"
         }
     }
 

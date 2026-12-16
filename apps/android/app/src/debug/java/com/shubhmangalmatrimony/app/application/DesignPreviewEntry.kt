@@ -35,7 +35,7 @@ internal fun WelcomeEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit
         val model = remember(activity) {
             val factory = viewModelFactory {
                 initializer {
-                    val api = SupabasePasswordSessions.isolated()
+                    val api = SupabasePasswordSessions.isolated(photos = BuildConfig.ISOLATED_PHOTO_APP)
                     MemberViewModel(api, MemberSessions(api, KeystoreRefreshTokenStore(activity.applicationContext)))
                 }
             }

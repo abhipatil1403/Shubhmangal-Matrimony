@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_discover">ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಹುಡುಕಿ</string>
+    <string name="member_discover_empty">ಸದ್ಯ ಹೊಂದುವ ಪ್ರೊಫೈಲ್‌ಗಳಿಲ್ಲ</string>
+    <string name="member_discover_empty_detail">ಇನ್ನಷ್ಟು ಸದಸ್ಯರು ಸೇರಿದಾಗ ಮತ್ತೊಮ್ಮೆ ನೋಡಿ.</string>
+    <string name="member_discover_age">%1$d ವರ್ಷ</string>
+    <string name="member_discover_more">ಇನ್ನಷ್ಟು ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ನೋಡಿ</string>
+    <string name="member_discover_reload">ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ನವೀಕರಿಸಿ</string>
+</resources>

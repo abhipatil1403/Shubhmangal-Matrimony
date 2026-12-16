@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_discover">स्थळे शोधा</string>
+    <string name="member_discover_empty">सध्या जुळणारी स्थळे उपलब्ध नाहीत</string>
+    <string name="member_discover_empty_detail">आणखी सदस्य सामील झाल्यावर पुन्हा पाहा.</string>
+    <string name="member_discover_age">%1$d वर्षे</string>
+    <string name="member_discover_more">आणखी स्थळे पाहा</string>
+    <string name="member_discover_reload">यादी पुन्हा लोड करा</string>
+</resources>

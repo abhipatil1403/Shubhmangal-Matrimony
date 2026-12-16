@@ -9,11 +9,12 @@ Use the [Android screen inventory](ANDROID-SCREENS.md) and [API inventory](API.m
 | Isolated email and password protocol | Locally functional | Disposable GoTrue and Mailpit passed confirmation, sign-in, refresh rotation, logout revocation and single-use PKCE password recovery. Confirmed password sessions also passed the application account guard through PostgREST. |
 | Member-entry server check | Security validated in isolation | PostgreSQL 17 passed the M02 baseline and hardening followed by the M04 entry candidate. Actual GoTrue and PostgREST validated confirmed password entry and recovery denial. SQL tests covered missing method, unconfirmed, restricted and unknown accounts. Legacy RPC restrictions remain open. |
 | Persistent self-created draft | Integrated in opt-in debug build | Android uses the guarded read/save RPCs. PostgREST validated create, reload, edit and rejection of stale and cross-account operations. Versioned consent, submission and private photos have separate checks. |
-| Profile lifecycle and private photos | UI foundation | Create and persist drafts through owned RPCs, accept approved policies, enforce eligibility, validate and strip photos before private upload, authorise delivery, and submit for review. |
-| Founder and staff console | Planned | Implement shared server-side AAL2 and scoped permissions before building role workspaces. Validate invitation, activation, assignment, revocation and audit. |
+| Profile basics, consent, privacy and submission | Integrated in opt-in debug build | Isolated PostgREST validated saving and reloading basics, privacy and current consent, submitting and reading status. Device onboarding and approved legal content still need verification. |
+| Private photos | Storage and reviewer boundary verified in isolation | Real Storage and the trusted worker passed valid upload, malformed JPEG rejection, scoped retrieval, moderation, activation, cleanup and reviewer access revocation. The native picker journey and complete browser photo journey still need repeatable end-to-end evidence. |
+| Founder and staff console | Verification and founder access slices implemented in isolation | Verification uses actual GoTrue TOTP and assigned review actions. The founder directory grants or revokes the review role for allowlisted staff. Broader founder operations, employee invitation, other roles, factor enrollment and recovery remain open. |
 | Public site | Planned | Home, about, community, how it works, membership, assistance, registration and download, contact, FAQ, safety, terms, privacy, grievance, deletion and Auth-link landing pages. Persist consent-aware inquiries and verify the lead handoff. Legal review, domain changes and publication require approval. |
-| Review and verification | Planned | Assign review work, inspect authorised profile and photo evidence, request corrections, approve or reject, record audit and publish eligible profiles. Identity evidence requires approved purpose and retention. |
-| Discover, search, matchmaking, saved searches and shortlist | UI foundation | Consume minimised, paginated backend results with bilateral eligibility, consent, blocks and privacy applied before result selection. |
+| Review and verification | Browser workflow verified in isolation | Actual member submissions passed claim, correction, resubmission and activation using synthetic approved photo metadata. Separate Storage evidence is required for photo review and activation. Identity evidence requires approved purpose and retention. |
+| Discover, search, matchmaking, saved searches and shortlist | Guarded discovery list implemented in isolation | The paginated API passed native verification for bilateral eligibility, consent, block directions and trusted primary photo. Android has a guarded list for approved members. Search/filter controls, profile details, shortlist, saved searches and media sharing remain open. |
 | Interests, connections, messages and contact access | UI foundation | Bind isolated persistent records and test concurrent decisions, reconnect, idempotency and revocation. |
 | Member notifications | Planned | Persist read state for review, interests, connections, messages, contact requests, membership, support and security events. Document optional push limits. |
 | Support, moderation, privacy, safety and deletion | UI foundation | Test real case queues, reports, blocks, visibility, pausing, appeals, consent withdrawal, authorised data requests and deletion across every surface. |
@@ -24,13 +25,13 @@ Use the [Android screen inventory](ANDROID-SCREENS.md) and [API inventory](API.m
 
 ## Shared staff workspace inventory
 
-All workspaces are planned. A staff identity may hold multiple assignments. Each server operation must check current scope and AAL2 and record applicable audit events before taking effect.
+The Verification Executive workspace has an isolated review workflow. Other role workflows remain planned. Each privileged operation must check current scope and AAL2 and record applicable audit events before taking effect.
 
 | Role | Initial operations to wire and validate |
 | --- | --- |
-| Founder / Super Admin | Business oversight, member and employee lifecycle, role and permission grants, reviews, safety, sales, finance, membership, content, configuration, analytics and audit |
+| Founder / Super Admin | The isolated founder workspace manages access to the verifier role through an allowlisted roster. Business oversight, other permissions, member and employee lifecycle, safety, sales, finance, membership, content, configuration and analytics remain open. |
 | Operations Manager | Workload, task assignment, queue progress, escalations and service delivery |
-| Verification Executive | Assigned profiles and evidence, photo review, decisions, notes and history |
+| Verification Executive | Isolated claim, assigned profile detail, correction, approval and audit are functional. Private evidence viewing, notes, staff reassignment and hosted access remain open. |
 | Matchmaker | Assigned members, minimised candidate discovery, scoped shortlists, consent-based introductions and appointments |
 | Sales Executive | Assigned leads, enquiries, consent-aware follow-up and conversion |
 | Finance Executive | Transaction review, reconciliation, activation requests, receipts, invoices, refunds and financial reports |
