@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Shubhmangal Matrimony</string>
+    <string name="welcome_title">Matrimony for Lingayat adults</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme_system">Use device setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="done">Done</string>
+</resources>

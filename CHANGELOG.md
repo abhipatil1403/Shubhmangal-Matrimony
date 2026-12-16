@@ -1,5 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added the M01 native Android foundation with a JDK 17 Gradle wrapper, API 36 build, a single Compose app module and a public-repository CI check.
+- Added a branded native splash, adaptive launcher icon, accessible welcome screen, and English, Marathi and Kannada resources for the saved appearance setting.
 - Established the repository bootstrap with product, development, design, security and Supabase API documentation.
 - Captured Windows Android and backend tooling checks, archived SQL reconciliation requirements and acceptance criteria for the Android foundation.

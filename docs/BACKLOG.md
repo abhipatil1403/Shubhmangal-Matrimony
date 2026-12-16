@@ -1,6 +1,6 @@
 # Implementation backlog
 - [x] Bootstrap · Inspect repository and local tooling, preserve brand and SQL, document engineering contracts and initialise GitHub. See the [development guide](DEVELOPMENT.md).
-- [ ] Next · Build the single-module Android foundation, pinned wrapper, brand theme and accessible launch screen. Run build, lint, tests and a device smoke check using the [acceptance criteria](DEVELOPMENT.md#next-slice--native-android-foundation).
+- [x] M01 · Establish the single-module Android foundation, pinned wrapper, branded launch and saved appearance modes. See the [build and verification guide](DEVELOPMENT.md#build-and-verification).
 - [ ] Before backend integration · Reconcile the live schema and settings through read-only inspection, establish an isolated test baseline and verify functional security. See the [archive checklist](../supabase/history/README.md#reconciliation-checklist).
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
