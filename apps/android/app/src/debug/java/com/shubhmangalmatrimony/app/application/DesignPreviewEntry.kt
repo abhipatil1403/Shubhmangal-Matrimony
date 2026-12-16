@@ -3,7 +3,6 @@ package com.shubhmangalmatrimony.app.application
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -16,6 +15,7 @@ import com.shubhmangalmatrimony.app.preview.AuthPage
 import com.shubhmangalmatrimony.app.preview.PreviewGraph
 import com.shubhmangalmatrimony.app.preview.PreviewHome
 import com.shubhmangalmatrimony.app.feature.welcome.WelcomeScreen
+import com.shubhmangalmatrimony.app.feature.welcome.WelcomeUtility
 
 @Composable
 internal fun WelcomeEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit) {
@@ -25,12 +25,10 @@ internal fun WelcomeEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit
         theme, onThemeSelected,
         onCreate = { route = AuthPage.Create.name },
         onSignIn = { route = AuthPage.SignIn.name },
-        utilities = {
-            VerticalDivider()
-            UtilityAction(stringResource(R.string.gallery_title), BrandIcon.Gallery, { open = true }, Modifier.weight(1f))
-            VerticalDivider()
-            UtilityAction(stringResource(R.string.preview_hub), BrandIcon.Grid, { route = PreviewHome }, Modifier.weight(1f))
-        },
+        utilities = listOf(
+            WelcomeUtility(R.string.gallery_title, BrandIcon.Gallery) { open = true },
+            WelcomeUtility(R.string.preview_hub, BrandIcon.Grid) { route = PreviewHome },
+        ),
     )
     if (open) {
         PreviewDialog(onDismiss = { open = false }) {

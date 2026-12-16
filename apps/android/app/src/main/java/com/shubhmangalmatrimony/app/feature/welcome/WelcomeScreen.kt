@@ -1,5 +1,6 @@
 package com.shubhmangalmatrimony.app.feature.welcome
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -32,6 +33,8 @@ import com.shubhmangalmatrimony.app.core.design.*
 import com.shubhmangalmatrimony.app.core.settings.ThemeMode
 import com.shubhmangalmatrimony.app.feature.appearance.AppearanceDialog
 
+internal data class WelcomeUtility(@param:StringRes val label: Int, val icon: BrandIcon, val onClick: () -> Unit)
+
 @Composable
 internal fun BrandWordmark(modifier: Modifier = Modifier) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -49,7 +52,7 @@ internal fun WelcomeScreen(
     onThemeSelected: (ThemeMode) -> Unit,
     onCreate: (() -> Unit)?,
     onSignIn: (() -> Unit)?,
-    utilities: (@Composable RowScope.() -> Unit)?,
+    utilities: List<WelcomeUtility>? = null,
 ) {
     var appearance by rememberSaveable { mutableStateOf(false) }
     var language by rememberSaveable { mutableStateOf(false) }
@@ -61,13 +64,16 @@ internal fun WelcomeScreen(
     val actionsAlpha by animateFloatAsState(if (entered) 1f else 0f, tween(240, 175), label = "welcome actions")
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val headlineColor = if (dark) MaterialTheme.colorScheme.onSurface else colorResource(R.color.brand_burgundy)
+    val fontScale = LocalDensity.current.fontScale
+    val utilityItems = listOf(WelcomeUtility(R.string.appearance, BrandIcon.Appearance) { appearance = true }) +
+        (utilities ?: listOf(WelcomeUtility(R.string.welcome_language, BrandIcon.Language) { language = true }))
 
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val wide = maxWidth >= 600.dp
         val logoWidth = (maxWidth * 0.66f).coerceAtMost(288.dp)
         val top = (maxHeight * 0.12f).coerceIn(60.dp, 128.dp)
         val bottom = (maxHeight * 0.105f).coerceIn(38.dp, 106.dp)
-        val reserveSilk = !dark && (maxHeight < 720.dp || LocalDensity.current.fontScale > 1.25f)
+        val reserveSilk = !dark && (maxHeight < 720.dp || fontScale > 1.25f)
         val titleStyle = if (maxWidth < 360.dp) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
         if (!dark) {
             Image(
@@ -150,15 +156,24 @@ internal fun WelcomeScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                UtilityAction(stringResource(R.string.appearance), BrandIcon.Appearance, { appearance = true }, Modifier.weight(1f))
-                if (utilities == null) {
-                    VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    UtilityAction(stringResource(R.string.welcome_language), BrandIcon.Language, { language = true }, Modifier.weight(1f))
-                } else utilities()
+            if (fontScale > 1.35f) {
+                Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+                    Column(Modifier.padding(horizontal = Spacing.XSmall)) {
+                        utilityItems.forEach { item ->
+                            SettingsRow(stringResource(item.label), item.icon, onClick = item.onClick)
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    utilityItems.forEachIndexed { index, item ->
+                        if (index > 0) VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        UtilityAction(stringResource(item.label), item.icon, item.onClick, Modifier.weight(1f))
+                    }
+                }
             }
         }
     }

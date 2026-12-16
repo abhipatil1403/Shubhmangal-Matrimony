@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Aligned discovery cards across wrapped summaries and reserved the silk margin on compact or large-text welcome layouts.
+- Aligned discovery cards across wrapped summaries, reserved the silk margin on compact or large-text welcome layouts, and stacked utilities at accessibility font scales.
 - Replaced text-only member tabs with outline navigation, portrait-led discovery layouts, integrated search, and redesigned messaging, interests, account and safety previews.
 - Redesigned debug account entry and profile creation, including password visibility, policy acknowledgement, searchable language options, a local photo grid and sample review outcomes.
 - Rebuilt the M03.1 welcome around the supplied Karnataka heritage composition and transparent wordmark. Added bundled regional and editorial typefaces, neutral charcoal dark surfaces and local outline icons.
