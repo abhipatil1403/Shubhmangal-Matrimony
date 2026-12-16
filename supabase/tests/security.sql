@@ -216,7 +216,13 @@ DECLARE outsider_profile uuid := public.sm_create_self_profile('Member C', (curr
 BEGIN
     PERFORM public.sm_read_messages(outsider_profile, current_setting('m02.conversation')::uuid);
     RAISE EXCEPTION 'An unrelated member could read a conversation';
-EXCEPTION WHEN insufficient_privilege THEN NULL;
+EXCEPTION
+    WHEN insufficient_privilege THEN NULL;
+    WHEN SQLSTATE 'P0001' THEN
+        -- The hosted chat guard currently reports a nonparticipant denial with this message.
+        IF SQLERRM <> 'Access denied' THEN
+            RAISE;
+        END IF;
 END;
 $outsider$;
 RESET ROLE;

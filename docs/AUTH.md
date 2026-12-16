@@ -1,6 +1,6 @@
 # Supabase Auth preparation
 
-Hosted Auth settings still require redacted dashboard evidence. The database audit stopped at the [privilege preflight](DATABASE.md#hosted-privilege-preflight--16-december-2026) before checking the live Auth trigger. In the archive, the trigger inserts a matching account on Auth user creation. Email verification, session revocation and staff MFA need separate checks. Verify the trigger's precise live definition, owner, grants, enabled state and behaviour with isolated sign-up, confirmation and recovery tests.
+The founder's export verified the enabled Auth insert trigger and the archive-matched account-sync function. A SQL session test exercises the trigger using a synthetic Auth row. Email verification, session revocation and staff MFA need separate checks through the actual Auth and API boundaries.
 
 | Check | Isolated development | Production requirement |
 | --- | --- | --- |
@@ -12,12 +12,23 @@ Hosted Auth settings still require redacted dashboard evidence. The database aud
 
 Supabase's shared SMTP is for testing. It sends to project team addresses only and currently has a two-email-per-hour limit. It cannot support unrestricted production registration or recovery. A candidate ₹0 pilot path is an approved free transactional SMTP account on a domain the founder already controls. For example, at review time Brevo advertised up to 300 emails per day on its free tier, including transactional messages. Confirm plan terms, sending-domain DNS, quotas and handling of both confirmation and recovery before selecting or configuring it. If no safe zero-cost setup is available, keep public registration closed. [Supabase SMTP limitations](https://supabase.com/docs/guides/auth/auth-smtp) · [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan)
 
-## Founder dashboard checklist
+## Founder dashboard evidence
 
-Record current toggles and numeric settings in a local text file next to the reviewed export. Mark any setting the dashboard hides as unavailable. Review the screens without saving changes.
+The founder supplied this as the required configuration. The table records the stated settings and requirements. Treat those separately from proof of service behaviour or server-side enforcement.
 
-- **Providers and signup** · Email/password, allow new users, confirm email, anonymous sign-in, phone/SMS, and any other enabled provider.
-- **Password and recovery** · Minimum password length, leaked-password protection if available, email link expiry, and whether recovery has been verified.
+| Area | Founder evidence |
+| --- | --- |
+| Member sign-in and recovery | Email/password, confirmation and password recovery by email enabled. Minimum password length is 12 characters. |
+| Other methods | Google, other third-party providers, phone/SMS OTP, magic links, email OTP, anonymous sign-in and manual linking listed as disabled. |
+| Staff | TOTP MFA required for the founder and staff. Enforcement of AAL2 on future staff endpoints requires a server-side test. |
+
+Confirm how the project enforces the magic-link and email-OTP requirement while email/password remains enabled. Supabase documents both flows under its email/passwordless configuration. Omitting their buttons in Android does not establish that the underlying Auth routes reject them. Test this only on an approved local or isolated Auth instance. [Supabase passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+
+## Remaining dashboard checks
+
+Record the remaining dashboard values in a private summary. Mark values the dashboard does not expose as unavailable.
+
+- **Signup and password policy** · Public registration toggle, leaked-password protection if available, email link expiry, and whether email recovery has been verified.
 - **URL Configuration** · Site URL and allowed redirects. Report redacted destination patterns and whether a wildcard or local development redirect is present.
 - **Email delivery and limits** · Default or custom SMTP, whether sender verification is complete, confirmation and recovery delivery status if known, Auth email rate limit, and CAPTCHA status.
 - **Sessions and MFA** · JWT expiry, refresh rotation and reuse interval if displayed, inactivity and maximum session lifetime if available, and whether staff TOTP is enabled or enrolled.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Reconciled the founder's hosted metadata with the archive, recorded the Auth requirements, and validated the disposable native PostgreSQL baseline, consolidated security draft and selected two-session checks.
 - Prepared and locally validated a single read-only SQL Editor export with credential screening and a private Auth settings handoff. Hosted reconciliation awaits the founder's reviewed files.
 - Verified the live audit login over certificate-validated TLS. Stopped schema collection after the read-only privilege preflight found inherited persistent large-object write capability.
 - Added the M02 archive security review, read-only catalog and audit-role checks, isolated security assertions, a discovery eligibility draft, and a password Auth preparation guide. Hosted reconciliation and baseline approval remain open.

@@ -2,7 +2,7 @@
 
 The Android integration will use the existing Supabase project. Use email/password Auth and verified public RPCs with the member access token. Keep backend secrets out of the client. Verify email confirmation, allowed redirects and recovery in isolated development before enabling production registration.
 
-The table lists candidate `public` functions found in the archived SQL. It describes source evidence. Live signatures, grants, responses and behaviour still need reconciliation and functional tests before client binding.
+The founder's hosted export matched all 24 archived `public.sm_*` signatures and bodies. All 24 have authenticated EXECUTE and neither anonymous nor PUBLIC EXECUTE in the snapshot. The native SQL fixture tests verify selected outcomes. Actual PostgREST exposure and the network Auth, JWT, recovery and Storage flows need verification before client binding.
 
 | Area | Candidate RPCs | Historical source |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ The table lists candidate `public` functions found in the archived SQL. It descr
 | Support, privacy and verification | `sm_open_support_ticket`, `sm_request_privacy`, `sm_my_verification` | [Consolidated core](../supabase/history/06_shubhmangal_consolidated_core_api.sql) |
 | Deferred membership and family features | `sm_my_memberships`, `sm_revoke_family_access` | [Consolidated core](../supabase/history/06_shubhmangal_consolidated_core_api.sql) |
 
-The archives define 24 distinct candidate public `sm_` functions. The [archive security review](SECURITY.md#m02-archive-security-review) maps their access controls and gaps. Full onboarding, staff approval and authorised media delivery still need contracts. Limit discovery to the explicitly approved response fields `id`, `display_name`, `age` and `city_id`. The [discovery draft](../supabase/drafts/discovery-eligibility.sql) is a review candidate, with no client binding. Verify and minimise whole-row responses such as `sm_my_profiles` and `sm_notifications`.
+The [security review](SECURITY.md#m02-reconciled-security-review) maps access controls and gaps. Full onboarding, staff approval and authorised media delivery still need contracts. Keep discovery limited to `id`, `display_name`, `age` and `city_id`. The [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql) proposes stricter discovery eligibility and consent and consistent SQLSTATE `42501` for chat authorisation denials. The current hosted chat guard uses a generic `P0001` error for a nonparticipant. Verify and minimise whole-row responses such as `sm_my_profiles` and `sm_notifications` before exposing them in Android.
 
 For each integration slice, record the verified signature, the allowed actor and resource states, request and response fields, errors the app can act on, and pagination, concurrency or retry semantics where applicable. Include a negative access test and an isolated success test before enabling the corresponding client flow. Keep version conflicts and authorization failures explicit in the UI. Use stable client-generated request identifiers for retries where the verified RPC supports them.
 
