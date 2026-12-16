@@ -6,8 +6,11 @@ SET LOCAL statement_timeout = '15s';
 
 DO $preflight$
 BEGIN
-    IF current_database() <> 'shubhmangal_m02_test' THEN
-        RAISE EXCEPTION 'Expected disposable database shubhmangal_m02_test';
+    IF current_database() <> 'shubhmangal_m02_test'
+       AND NOT coalesce(current_database() = 'postgres'
+                      AND inet_server_addr() IS NULL
+                      AND current_setting('m02.isolated_supabase', true) = 'on', false) THEN
+        RAISE EXCEPTION 'Expected the disposable native fixture or isolated container socket';
     END IF;
     IF to_regclass('auth.users') IS NULL OR to_regclass('identity.accounts') IS NULL THEN
         RAISE EXCEPTION 'Install the approved isolated Supabase baseline before these tests';

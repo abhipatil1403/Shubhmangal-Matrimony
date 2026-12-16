@@ -3,9 +3,11 @@
 
 DO $guard$
 BEGIN
-    IF current_database() <> 'shubhmangal_m02_test'
-       OR inet_server_addr() IS DISTINCT FROM '127.0.0.1'::inet THEN
-        RAISE EXCEPTION 'Hardening tests require the dedicated loopback fixture';
+    IF NOT coalesce((current_database() = 'shubhmangal_m02_test'
+                 AND inet_server_addr() = '127.0.0.1'::inet)
+                 OR (current_database() = 'postgres' AND inet_server_addr() IS NULL
+                 AND current_setting('m02.isolated_supabase', true) = 'on'), false) THEN
+        RAISE EXCEPTION 'Hardening tests require the dedicated fixture or isolated container socket';
     END IF;
     IF EXISTS (SELECT 1 FROM auth.users) THEN
         RAISE EXCEPTION 'Hardening tests require an empty Auth fixture';
@@ -101,6 +103,49 @@ INSERT INTO compliance.consent_records (account_id, profile_id, purpose_code, po
 SELECT profile.subject_account_id, profile.id, policy.policy_type, policy.id
 FROM matrimony.matrimonial_profiles profile CROSS JOIN compliance.policy_versions policy;
 SELECT pg_temp.expect_discovery_count(1, 'two adult published profiles with current consent');
+
+SET LOCAL ROLE authenticated;
+DO $contract$
+DECLARE
+    result jsonb;
+BEGIN
+    SELECT public.sm_discover(p_profile => '00000000-0000-4000-8000-000000000031')
+    INTO STRICT result;
+    IF (SELECT array_agg(key ORDER BY key) FROM jsonb_object_keys(result) key)
+       IS DISTINCT FROM ARRAY['age', 'city_id', 'display_name', 'id'] THEN
+        RAISE EXCEPTION 'Discovery response fields changed';
+    END IF;
+    BEGIN
+        PERFORM public.sm_discover('00000000-0000-4000-8000-000000000032');
+        RAISE EXCEPTION 'Discovery accepted another member''s profile';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+END;
+$contract$;
+RESET ROLE;
+
+UPDATE identity.accounts SET status = 'restricted'
+WHERE id = '00000000-0000-4000-8000-000000000022';
+SELECT pg_temp.expect_discovery_count(0, 'restricted candidate');
+UPDATE identity.accounts SET status = 'active'
+WHERE id = '00000000-0000-4000-8000-000000000022';
+
+UPDATE identity.accounts SET status = 'deletion_pending'
+WHERE id = '00000000-0000-4000-8000-000000000021';
+DO $restricted_viewer$
+BEGIN
+    PERFORM pg_temp.expect_discovery_count(0, 'deletion-pending viewer');
+    RAISE EXCEPTION 'Expected a denial for a deletion-pending viewer';
+EXCEPTION WHEN insufficient_privilege THEN NULL;
+END;
+$restricted_viewer$;
+UPDATE identity.accounts SET status = 'active'
+WHERE id = '00000000-0000-4000-8000-000000000021';
+
+INSERT INTO matching.blocks (profile_id, target_profile_id)
+VALUES ('00000000-0000-4000-8000-000000000032', '00000000-0000-4000-8000-000000000031');
+SELECT pg_temp.expect_discovery_count(0, 'candidate blocks viewer');
+DELETE FROM matching.blocks;
 
 UPDATE matrimony.partner_preferences SET age_mode = 'strict', minimum_age = 40, maximum_age = 50
 WHERE profile_id = '00000000-0000-4000-8000-000000000032';

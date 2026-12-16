@@ -63,8 +63,10 @@ The supplied CSV section counts and withholding flags passed validation. Credent
 
 ## Proposed migration strategy
 
+The [M02 release review](M02-RELEASE.md) contains the narrow billing query, clean-install and guarded forward candidates, read-only verification and compensating rollback.
+
 1. Review the clean-install candidate in this order: Supabase-managed schemas, application schemas, tables and visible defaults, non-FK constraints, foreign keys and explicit indexes, functions, RLS and ACLs, then the application Auth trigger and Storage policy. Select application reference seeds and private bucket configuration explicitly. Existing-user backfill is a separate rollout operation. Exclude real rows and Supabase-managed infrastructure from the baseline.
-2. A private native PostgreSQL fixture was assembled from the matched definitions. It omitted the withheld billing objects and managed Auth/Storage definitions and used synthetic substitutes for the small managed surface needed by the tests. A full Supabase clean-install candidate still needs the withheld billing definitions, an explicit migration owner and ACL review, and a full-stack test. Leave hosted ledger reconciliation open until evidence is available.
+2. The checked-in clean-install candidate includes the two withheld billing constraints as provisional archive-derived expectations. Its app-owned Storage policy and bucket configuration use the managed Storage tables supplied by Supabase. The baseline needs the narrow billing confirmation and isolated acceptance before promotion. Leave hosted ledger reconciliation open until evidence is available.
 3. Review the [consolidated rollback-only hardening draft](../supabase/drafts/reconciled-security-hardening.sql) separately from the baseline. It removes direct anonymous and authenticated defaults on future `postgres`-created `public` tables, sequences and routines, and tightens discovery. The draft leaves existing grants, shared PUBLIC privileges, other object creators and managed schemas outside its scope. Future application routines still need explicit per-routine ACLs. Founder approval is required before promoting a clean-install baseline or applying any forward change. [Supabase migration diff engines](https://supabase.com/docs/guides/local-development/diff-engines)
 
 ## Isolated database tests

@@ -88,6 +88,21 @@ def send_interest(port, start):
         return interest_id
 
 
+def accept_interest(port, interest_id, start):
+    try:
+        with connect(port) as conn:
+            as_member(conn, CANDIDATE)
+            start.wait(timeout=5)
+            conversation_id, = conn.execute(
+                "SELECT public.sm_respond_interest(%s, %s, true)", (CANDIDATE_PROFILE, interest_id)
+            ).fetchone()
+            return conversation_id
+    except psycopg.errors.RaiseException as exc:
+        if exc.diag.message_primary != "Interest unavailable":
+            raise
+        return None
+
+
 def send_while_blocking(port, conversation_id, ready):
     try:
         with connect(port) as conn:
@@ -131,10 +146,14 @@ def verify_interactions(port):
         ).fetchone()
         if count != 1:
             raise AssertionError("Concurrent retries wrote more than one interest")
-        as_member(conn, CANDIDATE)
-        conversation_id, = conn.execute(
-            "SELECT public.sm_respond_interest(%s, %s, true)", (CANDIDATE_PROFILE, interest_id)
-        ).fetchone()
+
+    start = Barrier(2)
+    with ThreadPoolExecutor(max_workers=2) as threads:
+        pending = [threads.submit(accept_interest, port, interest_id, start) for _ in range(2)]
+        created = [f.result(timeout=20) for f in pending]
+    if created.count(None) != 1:
+        raise AssertionError("Concurrent acceptance did not create exactly one conversation")
+    conversation_id = next(result for result in created if result is not None)
 
     ready = Queue()
     with ThreadPoolExecutor(max_workers=1) as threads:
@@ -164,7 +183,7 @@ def main():
         with connect(port) as conn:
             conn.execute("DELETE FROM matrimony.matrimonial_profiles WHERE id = ANY(%s)", ([VIEWER_PROFILE, CANDIDATE_PROFILE],))
             conn.execute("DELETE FROM auth.users WHERE id = ANY(%s)", ([VIEWER, CANDIDATE],))
-    print("Concurrent interest retries and block-versus-send checks passed.")
+    print("Concurrent interest retries, single-winner acceptance and block-versus-send checks passed.")
 
 
 if __name__ == "__main__":

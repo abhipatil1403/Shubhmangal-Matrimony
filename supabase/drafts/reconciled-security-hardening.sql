@@ -76,6 +76,7 @@ BEGIN
         'city_id', candidate.current_city_id
     )
     FROM matrimony.matrimonial_profiles viewer
+    JOIN identity.accounts viewer_account ON viewer_account.id = viewer.subject_account_id
     JOIN matrimony.matrimonial_profiles candidate
       ON candidate.community_id = viewer.community_id
      AND candidate.subject_account_id <> viewer.subject_account_id
@@ -88,6 +89,11 @@ BEGIN
                date_part('year', age(viewer.date_of_birth)) AS viewer_years
     ) ages
     WHERE viewer.id = p_profile
+      AND viewer.subject_account_id = auth.uid()
+      AND viewer_account.status = 'active'
+      AND viewer.status = 'active'
+      AND viewer.published_at <= now()
+      AND viewer.date_of_birth <= (current_date - interval '18 years')::date
       AND candidate_account.status = 'active'
       AND candidate.status = 'active'
       AND candidate.published_at <= now()

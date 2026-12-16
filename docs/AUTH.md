@@ -2,6 +2,13 @@
 
 The founder's export verified the enabled Auth insert trigger and the archive-matched account-sync function. A SQL session test exercises the trigger using a synthetic Auth row. Email verification, session revocation and staff MFA need separate checks through the actual Auth and API boundaries.
 
+## Permanent requirements
+
+- Member authentication is email and password exclusively, with a minimum of 12 characters. Keep email confirmation and email password recovery enabled. Confirmation and recovery links are limited to those purposes.
+- Disable Google and all other third-party providers, phone authentication, SMS OTP, anonymous authentication, passwordless magic-link sign-in and email OTP sign-in.
+- Require TOTP MFA for founder and staff. Privileged server endpoints must enforce AAL2 as well as staff role, scope and audit logging.
+- Use no paid authentication services.
+
 | Check | Isolated development | Production requirement |
 | --- | --- | --- |
 | Email and signup | Enable email/password only. Use the local mail sink with synthetic addresses. | Enable registration after confirmation and recovery pass staging-like checks. Require a password policy of at least 12 characters with password-manager support. |
@@ -26,7 +33,7 @@ Confirm how the project enforces the magic-link and email-OTP requirement while 
 
 ## Remaining dashboard checks
 
-Record the remaining dashboard values in a private summary. Mark values the dashboard does not expose as unavailable.
+The SQL export verifies the Auth trigger and database grants. The founder's Auth summary states required settings. Hosted SMTP delivery, confirmation and recovery behaviour, redirect allowlists, session policy, staff AAL2 enforcement, exposed Data API schemas, and passwordless route denial require separate evidence before M04. Record remaining dashboard values in a private summary and mark unavailable settings explicitly.
 
 - **Signup and password policy** · Public registration toggle, leaked-password protection if available, email link expiry, and whether email recovery has been verified.
 - **URL Configuration** · Site URL and allowed redirects. Report redacted destination patterns and whether a wildcard or local development redirect is present.

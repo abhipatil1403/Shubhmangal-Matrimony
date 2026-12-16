@@ -5,7 +5,9 @@
 - [x] M02 hosted preflight · Verify the TLS connection and inspect the dedicated login's effective grants. The preflight stopped at inherited persistent large-object write capability. See the [verified privilege findings](DATABASE.md#hosted-privilege-preflight--16-december-2026).
 - [x] M02 founder export · Prepare and locally validate the single read-only SQL Editor query and Auth checklist. See the [private handoff](DATABASE.md#founder-export-through-sql-editor).
 - [x] M02 live schema reconciliation · Screen the founder's export, compare it with the archive, assemble an isolated native PostgreSQL baseline fixture, and prepare the [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql).
-- [ ] M02 release gate · Confirm withheld billing definitions and the migration ledger, complete the remaining Auth/Data API settings, and review the hardening draft and a full clean-install baseline. Native serial, draft and selected two-session tests passed. Finish the remaining interaction races and full-stack Auth, HTTP and Storage checks before Android Auth.
+- [ ] M02 release gate · Confirm the narrow hosted billing metadata, validate the full isolated clean-install candidate and review the forward migration package. Hosted migration history remains unverified and must stay untouched.
+- [ ] M03 · Premium Design System and Reusable UI Components. Begin once the M02 acceptance gates clear. Use the approved brand assets and the Compose app foundation to establish reusable tokens, typography, layouts, components, screen states and accessibility checks. Keep the slice independent of hosted credentials and deployment.
+- [ ] M04 entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before Android Auth integration.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
 - [ ] Founder MFA/RBAC and review/approval workflow; audit and safety tests.

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Prepared the M02 clean-install, guarded forward and rollback candidates, narrow billing metadata check and permanent authentication requirements.
 - Reconciled the founder's hosted metadata with the archive, recorded the Auth requirements, and validated the disposable native PostgreSQL baseline, consolidated security draft and selected two-session checks.
 - Prepared and locally validated a single read-only SQL Editor export with credential screening and a private Auth settings handoff. Hosted reconciliation awaits the founder's reviewed files.
 - Verified the live audit login over certificate-validated TLS. Stopped schema collection after the read-only privilege preflight found inherited persistent large-object write capability.

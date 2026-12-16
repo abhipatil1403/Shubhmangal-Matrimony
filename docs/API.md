@@ -16,6 +16,8 @@ The founder's hosted export matched all 24 archived `public.sm_*` signatures and
 
 The [security review](SECURITY.md#m02-reconciled-security-review) maps access controls and gaps. Full onboarding, staff approval and authorised media delivery still need contracts. Keep discovery limited to `id`, `display_name`, `age` and `city_id`. The [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql) proposes stricter discovery eligibility and consent and consistent SQLSTATE `42501` for chat authorisation denials. The current hosted chat guard uses a generic `P0001` error for a nonparticipant. Verify and minimise whole-row responses such as `sm_my_profiles` and `sm_notifications` before exposing them in Android.
 
+The [forward candidate](../supabase/candidates/20261216000200_security_hardening.sql) keeps public signatures and discovery response fields stable. Discovery's stricter rules can reduce results. Android currently has no discovery or chat RPC call sites. Hosted Auth and Data API checks remain required before M04.
+
 For each integration slice, record the verified signature, the allowed actor and resource states, request and response fields, errors the app can act on, and pagination, concurrency or retry semantics where applicable. Include a negative access test and an isolated success test before enabling the corresponding client flow. Keep version conflicts and authorization failures explicit in the UI. Use stable client-generated request identifiers for retries where the verified RPC supports them.
 
 See the [Auth and Android session contract](AUTH.md) for local configuration and production gates.
