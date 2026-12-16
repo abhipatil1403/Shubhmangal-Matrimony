@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_declaration">Community declaration</string>
+    <string name="member_declaration_text">I identify as Lingayat and am creating this profile for myself.</string>
+    <string name="member_declaration_confirm">Confirm declaration</string>
+    <string name="member_declaration_done">Declaration recorded</string>
+</resources>

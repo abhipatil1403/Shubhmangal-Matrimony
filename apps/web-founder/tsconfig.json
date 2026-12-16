@@ -1,0 +1,4 @@
+{
+  "extends": "../web-staff/tsconfig.json",
+  "include": ["src"]
+}

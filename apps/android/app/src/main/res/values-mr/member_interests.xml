@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_interests">जुळणीचे प्रस्ताव</string>
+    <string name="member_interests_received">आलेले</string>
+    <string name="member_interests_sent">पाठवलेले</string>
+    <string name="member_interests_none_received">अजून कोणताही प्रस्ताव आलेला नाही</string>
+    <string name="member_interests_none_sent">तुम्ही अजून कोणताही प्रस्ताव पाठवलेला नाही</string>
+    <string name="member_interest_send">जुळणीचा प्रस्ताव पाठवा</string>
+    <string name="member_interest_sent">प्रस्ताव पाठवला</string>
+    <string name="member_interest_pending">उत्तराची प्रतीक्षा आहे</string>
+    <string name="member_interest_accepted">स्वीकारला</string>
+    <string name="member_interest_declined">नाकारला</string>
+    <string name="member_interest_withdrawn">मागे घेतला</string>
+    <string name="member_interest_expired">मुदत संपली</string>
+    <string name="member_interest_accept">प्रस्ताव स्वीकारा</string>
+    <string name="member_interest_decline">प्रस्ताव नाकारा</string>
+    <string name="member_interests_reload">प्रस्तावांची यादी पुन्हा लोड करा</string>
+    <string name="member_interest_changed">या प्रस्तावाची स्थिती बदलली आहे. सध्याची स्थिती पाहण्यासाठी यादी पुन्हा लोड करा.</string>
+    <string name="member_interest_unavailable">हा प्रस्ताव किंवा संबंधित प्रोफाइल उपलब्ध नाही.</string>
+</resources>

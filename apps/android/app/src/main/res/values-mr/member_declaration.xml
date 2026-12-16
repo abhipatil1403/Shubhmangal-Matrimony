@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_declaration">समुदायाची स्वघोषणा</string>
+    <string name="member_declaration_text">मी लिंगायत आहे आणि हे प्रोफाइल स्वतःसाठी तयार करत आहे.</string>
+    <string name="member_declaration_confirm">स्वघोषणेची पुष्टी करा</string>
+    <string name="member_declaration_done">स्वघोषणेची नोंद झाली</string>
+</resources>

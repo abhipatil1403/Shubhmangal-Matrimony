@@ -31,6 +31,8 @@ Point `ANDROID_HOME` at the installed SDK or use an ignored `apps/android/local.
 
 ## Build and verification
 
+Run `python -B supabase/tests/auth_mail_smoke.py` from the root for the disposable Auth, Mailpit and PostgREST integration. Cache the four images listed in the script and leave loopback ports 55431, 55434 and 55436 free. The suite owns its containers and removes them on exit. It uses PostgreSQL 17, real GoTrue users and application RPCs, with Storage stand-ins and synthetic fixtures. Android runtime and private media validation are separate.
+
 From the repository root on Windows:
 
 ```powershell

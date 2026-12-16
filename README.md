@@ -12,6 +12,7 @@ Read the [engineering contract](AGENTS.md) and [project handover](docs/PROJECT.m
 | [Security guide](docs/SECURITY.md) | Trust boundaries, sensitive data, approval gates and test requirements |
 | [API inventory](docs/API.md) | Reconciled RPC definitions, current restrictions and client integration gates |
 | [Android screen inventory](docs/ANDROID-SCREENS.md) | Screen status, debug navigation and remaining production work |
+| [Production readiness](docs/PRODUCTION-READINESS.md) | Ecosystem dependencies, staff workspace inventory and continuation |
 | [Database reconciliation](docs/DATABASE.md) and [Auth preparation](docs/AUTH.md) | M02 evidence, audit setup, draft migration workflow and session requirements |
 | [SQL archive](supabase/history/README.md) | Historical evidence and read-only reconciliation scope |
 | [Backlog](docs/BACKLOG.md) and [changelog](CHANGELOG.md) | Work order and milestone history |

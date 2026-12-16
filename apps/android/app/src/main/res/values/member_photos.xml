@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photos">Private photos</string>
+    <string name="member_photo_scope">Only you and your assigned verifier can open photos during review.</string>
+    <string name="member_photo_empty">Add a clear, recent photo of yourself.</string>
+    <string name="member_photo_add">Choose a photo</string>
+    <string name="member_photo_primary">Primary photo</string>
+    <string name="member_photo_position">Photo %1$d</string>
+    <string name="member_photo_pending">Awaiting review</string>
+    <string name="member_photo_processing">Processing privately</string>
+    <string name="member_photo_reserved">Upload incomplete</string>
+    <string name="member_photo_approved">Approved</string>
+    <string name="member_photo_rejected">Needs replacement</string>
+    <string name="member_photo_retry">Retry upload</string>
+    <string name="member_photo_refresh">Refresh photo status</string>
+    <string name="member_photo_remove">Remove photo</string>
+    <string name="member_photo_remove_detail">This photo will no longer be visible to you or your reviewer.</string>
+    <string name="member_photo_preview">Private profile photo</string>
+    <string name="member_photo_invalid">Choose a smaller, supported image and try again.</string>
+    <string name="member_photo_unavailable">Private photos are temporarily unavailable.</string>
+    <string name="member_photo_close">Close photo</string>
+</resources>

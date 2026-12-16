@@ -7,15 +7,27 @@
 - [x] M02 live schema reconciliation · Screen the founder's export, compare it with the archive, assemble an isolated native PostgreSQL baseline fixture, and prepare the [consolidated hardening draft](../supabase/drafts/reconciled-security-hardening.sql).
 - [x] M02 candidate validation · Install the clean candidate on isolated Supabase PostgreSQL with managed Auth and Storage schemas. Validate the guarded forward change and rollback, smoke-test loopback Auth and REST, and pass the PostgreSQL 17 CI workflow.
 - [x] M02 acceptance · Confirm hosted billing constraints and the backing index against the tested baseline. Preserve the hosted migration ledger and keep deployment pending separate approval. See the [release report](M02-RELEASE.md).
-- [ ] M03.1 · Review the heritage redesign APK with the supplied welcome and preview artwork before merge. See the [asset register](ASSET-REGISTER.md) and [design guide](DESIGN.md).
-- [ ] Review the debug-only Android navigation and Auth foundations. Connect email and password flows only after the M04 entry gate.
+- [x] M03.1 · Founder approved the redesign and the exact fast-forward to `f504ec7`, including the CI-validated asset follow-up. GitHub `main` was verified at that commit. Retain physical-device, accessibility and regional copy checks.
+- [ ] Validate the opt-in Android Auth and self-draft flow on the isolated stack, including device restore and recovery. Enable hosted wiring after the M04 entry gate.
+- [x] Verify guarded draft basics, current policy consent, privacy and member review state through isolated Auth and PostgREST.
+- [x] Verify the isolated staff claim, correction, resubmission and activation journey in Chromium. Complete hosted staff provisioning separately.
+- [x] Verify founder grant and revocation for the allowlisted verifier role through GoTrue TOTP and the real browser console. Keep hosted bootstrap and additional staff roles pending.
+- [x] Validate guarded discovery eligibility and stable pagination on native PostgreSQL. Verify the opt-in Android list and detail navigation before marking discovery complete.
+- [x] Verify guarded interest send, inbox and outbox, accept and decline, including simultaneous retries and a block winning the shared pair lock. Android wiring and device verification remain tracked separately.
+- [x] Verify the localized public enquiry form in Chromium, including consent and idempotent CRM persistence through the isolated gateway. Complete scoped staff access and production abuse controls before publishing.
+- [x] Verify persistent connection and message RPCs with accepted-only access, tied timestamp pagination and concurrent same-key sends. Complete Android chat and authenticated Realtime verification before claiming real-time delivery.
+- [x] Verify founder triage for private enquiries, current TOTP AAL2, audited detail reads and versioned close or do-not-contact transitions. Hosted provisioning remains a separate decision.
+- [x] Verify explicit, versioned Lingayat self-declaration for submission and publication in both minimal and full isolated PostgreSQL candidate chains.
+- [x] Validate the Android picker, trusted normalization, private preview, submission and restored review state in isolation.
+- [x] Verify integrated browser photo moderation and confirm activation on the same Android member account.
+- [ ] Approve hosted photo retention, worker deployment and the separate bucket configuration procedure.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.
-- [ ] M04 entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before Android Auth integration.
+- [ ] M04 hosted entry gate · Verify hosted email confirmation and recovery delivery, SMTP, redirects, sessions, passwordless route denial, staff AAL2 and exposed Data API schemas before enabling hosted Android Auth. See the [founder action package](HOSTED-FOUNDER-ACTIONS.md).
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
 - [ ] Founder MFA/RBAC and review/approval workflow; audit and safety tests.
 - [ ] Discovery/search, interests/connections, blocks, messaging; concurrency and privacy tests.
 - [ ] Private media upload/delivery, verification, support, notifications, deletion.
 - [ ] Pilot: synthetic tests, performance, accessibility, localisation, security review, direct APK distribution.
-- [ ] Deferred: family delegation, payments, CRM, assisted matchmaking, public site, iOS. No paid services without approval.
+- [ ] Implement family delegation, memberships, finance, CRM, assisted matchmaking, the public site and scoped employee workspaces in dependency order. Track cross-platform status in the [production readiness matrix](PRODUCTION-READINESS.md).

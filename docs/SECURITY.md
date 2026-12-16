@@ -10,6 +10,8 @@
 
 ## Before backend integration
 
+The reconciled `internal.sm_active_account()` checks the account ID and active status. Its definition does not distinguish a password session from a recovery session or consult Auth email confirmation. The additive M04 member-entry candidate checks the verified JWT authentication method and the Auth user's confirmation status at the server. Existing member RPCs retain their current checks until an isolated cross-RPC review is complete. Keep member routing gated until combined Auth and Data API tests establish the boundary. The [API inventory](API.md) records rollout order and remaining checks.
+
 With authorised access, reconcile live metadata and dashboard settings against the archive through read-only inspection. Capture redacted evidence and stop on unexpected schema or credential issues. Confirm Auth settings for email confirmation and recovery, API schema exposure, grants, policies and bucket visibility. See the [archive reconciliation notes](../supabase/history/README.md).
 
 Use an isolated test environment with synthetic data to check anonymous denial, two users' cross-account reads and writes, underage and restricted accounts, current and withdrawn consent, staff claims, media access and block races. Structural catalog checks alone cover none of those runtime interactions. Founder approval is required for remote database changes and production deployment.
@@ -20,7 +22,7 @@ Production launch also requires founder review of policy copy, data retention an
 
 | Severity | Verified evidence | Required disposition |
 | --- | --- | --- |
-| High · audit access | The dedicated role has inherited access to six persistent large-object mutation routines through `PUBLIC`, including creation. The preflight used a read-only transaction and stopped at this finding. | Review and narrow shared grants through a founder-approved change, or obtain an approved redacted metadata export through a separate read-only route. Recheck effective privileges before inventory. |
+| High · audit access | The dedicated role has inherited access to six persistent large-object mutation routines through `PUBLIC`, including creation. The preflight used a read-only transaction and stopped at this finding. | The founder chose a redacted SQL Editor export. Leave shared privileges and the dedicated audit connection untouched. |
 | Low · inherited access | `PUBLIC` grants CONNECT and TEMPORARY. Two extension statistics views have SELECT ACLs, while the audit role lacks their schema's USAGE. | Keep extension data outside the audit scope. Recheck inherited ACLs if role membership or schema access changes. |
 
 The [live preflight](DATABASE.md#hosted-privilege-preflight--16-december-2026) records why the dedicated connection remains gated. The founder's SQL Editor export separately supplies live application metadata.
@@ -45,3 +47,17 @@ The export matched all 24 public RPC definitions and five internal helpers again
 The exported application RPCs use static SQL and an empty `search_path`. Member-role execution is granted on the 24 app RPCs and two internal RLS helpers, while the trigger and pair/chat helpers remain outside that grant. Both managed Storage buckets are private. Managed client ACLs on Storage coexist with the restrictive application policy. Verify the actual Supabase HTTP and signed-access paths before allowing uploads or issuing photo or verification links.
 
 The [M02 release review](M02-RELEASE.md) scopes the forward change and rollback. It requires a separate hosted approval and leaves shared `PUBLIC` grants, Supabase-managed owners, and hosted migration history untouched.
+
+## Isolated member and verifier controls
+
+The member-entry and onboarding RPCs check current account state, verified email and the password authentication method. The submission candidate removes direct client permission from the five obsolete write endpoints that could bypass those checks. Candidate tests cover foreign owners, recovery-only sessions, ambiguous and withdrawn consent, stale updates and duplicate submission. Guard review of the other archived RPC families remains required before wiring them to clients.
+
+Verification actions require the current `profile_review` permission, AAL2 and a TOTP authentication method on the request. Tests cover cross-reviewer denial, permission revocation, concurrent claims and idempotent decisions. Publication requires an adult profile, current consent and an approved private primary image. Member and staff receive distinct, bounded record projections.
+
+The isolated media boundary allows direct uploads only at a live reservation owned by the current member. Raw bytes are inaccessible to members and verifiers. Trusted normalization strips metadata and bounds JPEG decoding before making a separate derivative readable. Short-lived reservations, scoped authenticated delivery, absent signed-URL grants, and idempotent cleanup limit exposure. Hosted bucket compatibility, private asset retention, operational service credentials and the real hosted Storage request surface require separate approval and verification. The photo fixture records test evidence using synthetic media only.
+
+## Isolated business workflow controls
+
+The public gateway accepts a bounded enquiry with explicit consent and returns a receipt flag. Native and real HTTP tests verify private enquiry persistence, rate bounds, deduplicated retries and denial of anonymous table and RPC access. The founder queue exposes four summary fields. Opening a detail is audited and requires a current founder password and TOTP AAL2 session. Competing close and do-not-contact decisions are detected with version and status checks. Hosted deployment requires approved production anti-abuse controls, data retention and a constrained gateway identity.
+
+Interest and chat candidates require a verified active password session and recheck both members' eligibility under the shared pair lock for mutations. A block winning the lock prevents the waiting send from writing. Identical interest, acceptance and message retries preserve the original result. The conversation message projection is explicit and paginated with a compound cursor. Realtime delivery, notification payloads and contact disclosure need separate access and revocation tests before shipping.

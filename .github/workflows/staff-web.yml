@@ -1,0 +1,37 @@
+name: Web apps
+
+on:
+  push:
+    branches: [main, 'codex/**']
+    paths: ['apps/web-staff/**', 'apps/web-founder/**', 'apps/web-public/**', '.github/workflows/staff-web.yml']
+  pull_request:
+    paths: ['apps/web-staff/**', 'apps/web-founder/**', 'apps/web-public/**', '.github/workflows/staff-web.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [web-staff, web-founder, web-public]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.workspace }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - run: npm ci
+      - run: npm run build
+      - if: matrix.workspace != 'web-founder'
+        run: npm test
+      - if: matrix.workspace == 'web-founder'
+        run: node --check smoke/access.mjs

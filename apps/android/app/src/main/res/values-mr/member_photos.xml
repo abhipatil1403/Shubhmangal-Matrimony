@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_photos">खाजगी फोटो</string>
+    <string name="member_photo_scope">पडताळणीदरम्यान फक्त तुम्ही आणि तुमच्या प्रोफाइलची पडताळणी करणारी व्यक्ती हे फोटो पाहू शकता.</string>
+    <string name="member_photo_empty">तुमचा अलीकडचा आणि स्पष्ट फोटो जोडा.</string>
+    <string name="member_photo_add">फोटो निवडा</string>
+    <string name="member_photo_primary">मुख्य फोटो</string>
+    <string name="member_photo_position">फोटो %1$d</string>
+    <string name="member_photo_pending">पडताळणी बाकी आहे</string>
+    <string name="member_photo_processing">फोटोवर सुरक्षितपणे प्रक्रिया सुरू आहे</string>
+    <string name="member_photo_reserved">अपलोड अपूर्ण आहे</string>
+    <string name="member_photo_approved">मंजूर</string>
+    <string name="member_photo_rejected">फोटो बदलावा लागेल</string>
+    <string name="member_photo_retry">पुन्हा अपलोड करा</string>
+    <string name="member_photo_refresh">फोटोची स्थिती पुन्हा तपासा</string>
+    <string name="member_photo_remove">फोटो काढून टाका</string>
+    <string name="member_photo_remove_detail">यानंतर हा फोटो तुम्हाला किंवा पडताळणी करणाऱ्या व्यक्तीला दिसणार नाही.</string>
+    <string name="member_photo_preview">प्रोफाइलचा खाजगी फोटो</string>
+    <string name="member_photo_invalid">समर्थित प्रकारातील कमी आकाराचा फोटो निवडा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="member_photo_unavailable">खाजगी फोटो सध्या उपलब्ध नाहीत.</string>
+    <string name="member_photo_close">फोटो बंद करा</string>
+</resources>

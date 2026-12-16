@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- Added guarded profile details, versioned terms and privacy consent, profile visibility preferences and an isolated submission workflow.
+- Added the isolated staff review workspace with TOTP, scoped assignments, member-visible corrections and approval. Validated the browser journey with actual Auth tokens and synthetic profile and photo metadata.
+- Added private draft photo reservations, native image selection and metadata-free processing. The real isolated Storage and worker tests covered uploads, rejection of invalid bytes, authorized derivative reads and denial of signed and cross-account access.
+- Added bounded retries when the isolated photo worker temporarily loses its processing or cleanup service.
+- Added isolated founder controls to grant and revoke verifier access for an approved staff roster, with an audited return of any open assignment to the queue.
+- Added guarded, paginated discovery for approved members. Native regressions covered both sides of eligibility, blocks, current consent and trusted primary-photo checks.
+- Connected Android discovery to guarded send, receive, accept and decline actions. Accepted interests persist a connection through the existing model.
+- Added a multilingual public enquiry page and isolated gateway. A consented submission persists one CRM lead even when identical requests arrive concurrently.
+- Added an AAL2 founder enquiry queue with audited detail reads and versioned close and do-not-contact decisions.
+- Connected Android to guarded persistent conversations. Native tests cover one conversation per accepted connection, same-key message retries and block-first denial.
+- Added a separate, explicit Lingayat self-declaration for editable profiles. Submission and publication enforce the current version.
+- Added an optional private Realtime signal for active conversations. Android uses the signal to reload authorized history through the existing API.
+- Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.
+- Consolidated the hosted SMTP, Auth, M02 rollout and restore-readiness decisions into one founder action package.
+- Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.
+- Added an isolated member-entry candidate and PostgreSQL tests for confirmed active password sessions, recovery and restricted account denial. Hosted deployment remains gated.
+- Recorded founder approval of M03.1 and the ecosystem continuation. Added the Android password-session and encrypted refresh-token foundation, session lifecycle tests and a disposable local Auth and Mailpit smoke harness.
 - Integrated the supplied dark welcome and wordmark, Discover masthead, fictional member portraits and pending-review illustration. Added a debug-only view for reviewing the three membership and assisted matchmaking images.
 - Aligned discovery cards across wrapped summaries, reserved the silk margin on compact or large-text welcome layouts, and stacked utilities at accessibility font scales.
 - Replaced text-only member tabs with outline navigation, portrait-led discovery layouts, integrated search, and redesigned messaging, interests, account and safety previews.

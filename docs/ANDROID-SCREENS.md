@@ -1,6 +1,8 @@
 # Android screen inventory
 
-The M03.1 redesign builds on the existing Compose navigation and local preview workflows. Open **Screen previews** from the debug welcome. The release APK exposes the branded welcome, language and appearance. Account and member routes remain debug previews until their respective integration gates.
+The M03.1 redesign builds on the existing Compose navigation. Open **Screen previews** from the standard debug welcome. The release APK exposes the branded welcome, language and appearance while hosted Auth gates remain open.
+
+The opt-in [isolated member APK](AUTH.md#isolated-android-integration) also connects A01–A09 to GoTrue and the guarded member-entry API. It connects O01, O02 and O06–O10 to persistent drafts, profile basics, versioned consent, privacy, submission and staff review status. The separate private-media configuration connects O05 to actual Storage and the trusted worker. It also provides guarded discovery, received and sent interests, and accept and decline actions for approved members. The table retains the design preview inventory. Follow current implementation and test status in the [production-readiness matrix](PRODUCTION-READINESS.md).
 
 In the matrix, **Redesigned** means the implementation is available for review. **Planned** means the design is documented in the [design guide](DESIGN.md). **A11y foundation** means labelled actions, native semantics and scalable layouts are in place. The validation column names the relevant smoke scenario. Physical TalkBack, Switch Access and regional editorial review remain acceptance checks.
 
@@ -65,7 +67,7 @@ In the matrix, **Redesigned** means the implementation is available for review. 
 
 The app maintains independent member tab stacks. Preview draft fields and shortlists can survive configuration changes while their preview destination remains in the saved task. Photo URIs stay in memory and the OS grants access to the selected media only. Password fields and messages stay in memory. No approved policy text, verified status, figures or commercial terms are inferred from sample fixtures.
 
-Email/password validation is local. Profile, consent, contact, moderation and messaging actions use isolated sample state. Before adding a data source, follow the [API contracts](API.md) and [M04 Auth gates](AUTH.md#remaining-dashboard-checks).
+The standard design previews use sample state. The opt-in account and onboarding journey validates session and profile state against the isolated backend. Follow the [API contracts](API.md) and [M04 Auth gates](AUTH.md#remaining-dashboard-checks) when connecting the remaining journeys.
 
 ## M03.1 verification
 

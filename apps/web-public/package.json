@@ -1,0 +1,25 @@
+{
+  "name": "shubhmangal-public",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "dev": "vite --mode enquiry-fixture",
+    "preview:design": "vite",
+    "check": "tsc --noEmit",
+    "test": "node --test",
+    "build": "npm run check && vite build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright-core": "1.66.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_discover">Discover profiles</string>
+    <string name="member_discover_empty">No eligible profiles right now</string>
+    <string name="member_discover_empty_detail">Check again as more members join.</string>
+    <string name="member_discover_age">%1$d years</string>
+    <string name="member_discover_more">Show more profiles</string>
+    <string name="member_discover_reload">Refresh profiles</string>
+</resources>
