@@ -91,5 +91,6 @@ jobs:
           pull_fixture public.ecr.aws/supabase/gotrue:v2.199.0 ghcr.io/supabase/gotrue:v2.199.0
           pull_fixture public.ecr.aws/supabase/postgrest:v16.7 ghcr.io/supabase/postgrest:v16.7
           pull_fixture public.ecr.aws/supabase/storage-api:v1.106.5 ghcr.io/supabase/storage-api:v1.106.5
+          python3 -B -m unittest discover -s tools/photo-worker
           python3 -B supabase/tests/auth_mail_smoke.py
           python3 -B supabase/tests/photo_storage_smoke.py --worker tools/photo-worker/photo_worker.py

@@ -4,6 +4,7 @@
 - Added guarded profile details, versioned terms and privacy consent, profile visibility preferences and an isolated submission workflow.
 - Added the isolated staff review workspace with TOTP, scoped assignments, member-visible corrections and approval. Validated the browser journey with actual Auth tokens and synthetic profile and photo metadata.
 - Added private draft photo reservations, native image selection and metadata-free processing. The real isolated Storage and worker tests covered uploads, rejection of invalid bytes, authorized derivative reads and denial of signed and cross-account access.
+- Added bounded retries when the isolated photo worker temporarily loses its processing or cleanup service.
 - Added isolated founder controls to grant and revoke verifier access for an approved staff roster, with an audited return of any open assignment to the queue.
 - Added guarded, paginated discovery for approved members. Native regressions covered both sides of eligibility, blocks, current consent and trusted primary-photo checks.
 - Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.

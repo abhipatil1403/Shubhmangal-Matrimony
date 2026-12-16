@@ -30,6 +30,10 @@ class WorkerError(Exception):
     """A processing or fixture error without private request details."""
 
 
+class TemporaryTransportFailure(WorkerError):
+    pass
+
+
 class InvalidPhoto(WorkerError):
     pass
 
@@ -97,6 +101,8 @@ class FixtureApi:
             except HTTPError as error:
                 response = error
             with response:
+                if response.code in (408, 502, 503, 504):
+                    raise TemporaryTransportFailure(f"An isolated local service returned HTTP {response.code}.")
                 if not 200 <= response.code < 300:
                     return response.code, b""
                 if response.headers.get("Content-Encoding", "identity").lower() != "identity":
@@ -113,14 +119,14 @@ class FixtureApi:
                         break
                     payload.extend(chunk)
                     if time.monotonic() > deadline:
-                        raise WorkerError("A local service response timed out.")
+                        raise TemporaryTransportFailure("A local service response timed out.")
                 if len(payload) > limit:
                     raise OversizedResponse("Worker response exceeded its byte limit.")
                 if expected_size is not None and expected_size != len(payload):
-                    raise WorkerError("The local service response ended early.")
+                    raise TemporaryTransportFailure("The local service response ended early.")
                 return response.code, bytes(payload)
         except (URLError, OSError, HTTPException) as error:
-            raise WorkerError("Could not reach an isolated local service.") from error
+            raise TemporaryTransportFailure("Could not reach an isolated local service.") from error
 
     def rpc(self, name, arguments):
         status, data = self.request(f"{self.rest}/rpc/{name}", "POST", json.dumps(arguments).encode(), "application/json")
@@ -230,6 +236,15 @@ def run_batch(api, normalizer, limit, cleanup_limit):
     return completed, rejected, failed, len(cleanup)
 
 
+def run_watched_batch(api, normalizer, limit, cleanup_limit):
+    for wait in (1, 2):
+        try:
+            return run_batch(api, normalizer, limit, cleanup_limit)
+        except TemporaryTransportFailure:
+            time.sleep(wait)
+    return run_batch(api, normalizer, limit, cleanup_limit)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=25, choices=range(1, 26), metavar="1-25")
@@ -243,8 +258,9 @@ def main():
         with tempfile.TemporaryDirectory(prefix="sm-photo-worker-") as directory:
             normalizer = Normalizer(directory)
             deadline = time.monotonic() + 30 * 60
+            poll = run_watched_batch if args.watch else run_batch
             while True:
-                outcome = run_batch(api, normalizer, args.limit, args.cleanup_limit)
+                outcome = poll(api, normalizer, args.limit, args.cleanup_limit)
                 completed, rejected, failed, cleanup = outcome
                 if any(outcome) or not args.watch:
                     print(f"Photo worker batch. Validated {completed}, rejected {rejected}, failed {failed}, cleanup requested for {cleanup}.", flush=True)

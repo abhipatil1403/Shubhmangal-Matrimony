@@ -1,9 +1,10 @@
 import hashlib
 import json
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
-from photo_worker import FixtureApi, InvalidPhoto, WorkerError, cleanup_job, local_origin, processing_job, run_batch
+from photo_worker import (FixtureApi, InvalidPhoto, TemporaryTransportFailure, WorkerError, cleanup_job, local_origin,
+                          processing_job, run_batch, run_watched_batch)
 
 
 PHOTO = "36a68aa3-04c7-42bc-a5da-893b0166d7a0"
@@ -13,6 +14,19 @@ JOB = {"photo_id": PHOTO, "bucket": "profile-media", "input_path": f"{ROOT}/inco
 
 
 class WorkerTests(unittest.TestCase):
+    @patch("photo_worker.time.sleep")
+    def test_watch_retries_transient_queue_failure_but_denies_other_errors(self, sleep):
+        api = Mock()
+        api.jobs.side_effect = [TemporaryTransportFailure(), [], []]
+        self.assertEqual(run_watched_batch(api, Mock(), 1, 1), (0, 0, 0, 0))
+        sleep.assert_called_once_with(1)
+
+        api.jobs.side_effect = WorkerError()
+        sleep.reset_mock()
+        with self.assertRaises(WorkerError):
+            run_watched_batch(api, Mock(), 1, 1)
+        sleep.assert_not_called()
+
     def test_refuse_non_loopback_and_out_of_scope_paths(self):
         self.assertEqual(local_origin("http://127.0.0.1:55437"), "http://127.0.0.1:55437")
         for origin in ("https://127.0.0.1:55437", "http://localhost:55437", "http://127.0.0.1:65536",
