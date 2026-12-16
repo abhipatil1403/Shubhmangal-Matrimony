@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_interests">ಹೊಂದಾಣಿಕೆಯ ಪ್ರಸ್ತಾಪಗಳು</string>
+    <string name="member_interests_received">ಸ್ವೀಕರಿಸಿದವು</string>
+    <string name="member_interests_sent">ಕಳುಹಿಸಿದವು</string>
+    <string name="member_interests_none_received">ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಸ್ತಾಪ ಬಂದಿಲ್ಲ</string>
+    <string name="member_interests_none_sent">ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಸ್ತಾಪ ಕಳುಹಿಸಿಲ್ಲ</string>
+    <string name="member_interest_send">ಹೊಂದಾಣಿಕೆಯ ಪ್ರಸ್ತಾಪ ಕಳುಹಿಸಿ</string>
+    <string name="member_interest_sent">ಪ್ರಸ್ತಾಪ ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <string name="member_interest_pending">ಪ್ರತಿಕ್ರಿಯೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="member_interest_accepted">ಒಪ್ಪಲಾಗಿದೆ</string>
+    <string name="member_interest_declined">ನಿರಾಕರಿಸಲಾಗಿದೆ</string>
+    <string name="member_interest_withdrawn">ಹಿಂಪಡೆಯಲಾಗಿದೆ</string>
+    <string name="member_interest_expired">ಅವಧಿ ಮುಗಿದಿದೆ</string>
+    <string name="member_interest_accept">ಪ್ರಸ್ತಾಪ ಒಪ್ಪಿಕೊಳ್ಳಿ</string>
+    <string name="member_interest_decline">ಪ್ರಸ್ತಾಪ ನಿರಾಕರಿಸಿ</string>
+    <string name="member_interests_reload">ಪ್ರಸ್ತಾಪಗಳ ಪಟ್ಟಿಯನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ</string>
+    <string name="member_interest_changed">ಈ ಪ್ರಸ್ತಾಪದ ಸ್ಥಿತಿ ಬದಲಾಗಿದೆ. ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ನೋಡಲು ಪಟ್ಟಿಯನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.</string>
+    <string name="member_interest_unavailable">ಈ ಪ್ರಸ್ತಾಪ ಅಥವಾ ಸಂಬಂಧಿಸಿದ ಪ್ರೊಫೈಲ್ ಲಭ್ಯವಿಲ್ಲ.</string>
+</resources>

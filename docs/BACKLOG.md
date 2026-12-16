@@ -13,6 +13,8 @@
 - [x] Verify the isolated staff claim, correction, resubmission and activation journey in Chromium. Complete hosted staff provisioning separately.
 - [x] Verify founder grant and revocation for the allowlisted verifier role through GoTrue TOTP and the real browser console. Keep hosted bootstrap and additional staff roles pending.
 - [x] Validate guarded discovery eligibility and stable pagination on native PostgreSQL. Verify the opt-in Android list and detail navigation before marking discovery complete.
+- [x] Verify guarded interest send, inbox and outbox, accept and decline, including simultaneous retries and a block winning the shared pair lock. Android wiring and device verification remain tracked separately.
+- [x] Verify the localized public enquiry form in Chromium, including consent and idempotent CRM persistence through the isolated gateway. Complete scoped staff access and production abuse controls before publishing.
 - [ ] Validate private photos across the Android picker, trusted normalization, assigned reviewer moderation and member-visible review status. Document production cleanup, retention and the separate bucket configuration approval.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.

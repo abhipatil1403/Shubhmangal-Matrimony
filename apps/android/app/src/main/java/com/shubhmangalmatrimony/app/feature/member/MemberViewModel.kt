@@ -15,6 +15,7 @@ import com.shubhmangalmatrimony.app.data.auth.InvalidPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberAccessDenied
 import com.shubhmangalmatrimony.app.data.auth.MemberAccount
 import com.shubhmangalmatrimony.app.data.auth.MemberDraft
+import com.shubhmangalmatrimony.app.data.auth.MemberInterest
 import com.shubhmangalmatrimony.app.data.auth.MemberPolicy
 import com.shubhmangalmatrimony.app.data.auth.MemberPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberPhotoEncoding
@@ -39,7 +40,7 @@ import java.util.UUID
 
 internal enum class MemberPage {
     Restore, Welcome, SignIn, SignUp, Recover, ConfirmLink, RecoveryLink, NewPassword, Restricted, Drafts, EditDraft,
-    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover,
+    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover, Interests,
 }
 
 internal data class MemberUiState(
@@ -59,6 +60,7 @@ internal data class MemberUiState(
     val canRetryUpload: Boolean = false,
     val discoverProfiles: List<DiscoveryProfile> = emptyList(),
     val discoverCursor: UUID? = null,
+    val interests: List<MemberInterest> = emptyList(),
 )
 
 internal class MemberViewModel(
@@ -71,6 +73,7 @@ internal class MemberViewModel(
     private var recovery: MemberSession? = null
     val photosAvailable = api.photosAvailable
     private var pendingPhoto: PendingPhoto? = null
+    private val interestRequests = mutableMapOf<UUID, UUID>()
 
     init { restore() }
 
@@ -174,9 +177,47 @@ internal class MemberViewModel(
         if (!photosAvailable || current.page !in setOf(MemberPage.Drafts, MemberPage.Discover)) return
         val cursor = if (reload) null else current.discoverCursor ?: return
         submit(current.page) {
-            val results = api.discover(requireMemberToken(), profile.profileId, cursor)
+            val token = requireMemberToken()
+            val results = api.discover(token, profile.profileId, cursor)
             val profiles = if (reload) results.profiles else (current.discoverProfiles + results.profiles).distinctBy { it.id }
-            current.copy(page = MemberPage.Discover, discoverProfiles = profiles, discoverCursor = results.cursor, message = null)
+            val interests = if (reload) api.interests(token, profile.profileId) else current.interests
+            current.copy(page = MemberPage.Discover, discoverProfiles = profiles, discoverCursor = results.cursor,
+                interests = interests, message = null)
+        }
+    }
+
+    fun openInterests() {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (!photosAvailable || current.page !in setOf(MemberPage.Drafts, MemberPage.Interests)) return
+        submit(current.page) {
+            current.copy(page = MemberPage.Interests, interests = api.interests(requireMemberToken(), profile.profileId), message = null)
+        }
+    }
+
+    fun sendInterest(target: DiscoveryProfile) {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (target !in current.discoverProfiles) return
+        submit(MemberPage.Discover) {
+            val token = requireMemberToken()
+            val request = interestRequests.getOrPut(target.id, UUID::randomUUID)
+            api.sendInterest(token, profile.profileId, target.id, request)
+            val interests = api.interests(token, profile.profileId)
+            interestRequests.remove(target.id)
+            current.copy(interests = interests, message = R.string.member_interest_sent)
+        }
+    }
+
+    fun respondInterest(interest: MemberInterest, accept: Boolean) {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (interest !in current.interests || interest.direction != "received" || interest.status != "pending") return
+        submit(MemberPage.Interests) {
+            val token = requireMemberToken()
+            api.respondInterest(token, profile.profileId, interest.id, accept)
+            current.copy(interests = api.interests(token, profile.profileId), message = if (accept)
+                R.string.member_interest_accepted else R.string.member_interest_declined)
         }
     }
 
@@ -312,6 +353,7 @@ internal class MemberViewModel(
         val page = state.value.page
         submit(page) {
             clearPendingPhoto()
+            interestRequests.clear()
             try {
                 sessions.signOut()
                 MemberUiState(page = MemberPage.Welcome)
@@ -331,6 +373,7 @@ internal class MemberViewModel(
                     action()
                 } catch (_: MemberAccessDenied) {
                     clearPendingPhoto()
+                    interestRequests.clear()
                     try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                     MemberUiState(page = MemberPage.Restricted)
                 } catch (_: InvalidEmailLink) {
@@ -338,23 +381,32 @@ internal class MemberViewModel(
                 } catch (_: InvalidPhoto) {
                     previous.copy(busy = false, message = R.string.member_photo_invalid)
                 } catch (failure: BackendFailure) {
+                    val interestAction = page == MemberPage.Discover || page == MemberPage.Interests
                     val message = when {
                         failure.reason == "email_not_confirmed" -> R.string.member_confirm_first
                         failure.reason == "invalid_credentials" -> R.string.member_bad_credentials
                         failure.reason in setOf("bad_code_verifier", "flow_state_not_found", "flow_state_expired", "otp_expired") -> R.string.member_invalid_link
                         failure.reason == "same_password" -> R.string.member_same_password
+                        failure.reason == "40001" && interestAction -> R.string.member_interest_changed
+                        failure.reason == "42501" && interestAction -> R.string.member_interest_unavailable
                         failure.reason in setOf("40001", "23505") -> R.string.member_edit_conflict
                         failure.reason == "55000" && page == MemberPage.SetupPhotos -> R.string.member_photo_unavailable
                         failure.reason == "55000" -> R.string.member_policy_unavailable
                         failure.status == 429 -> R.string.member_wait_retry
                         else -> R.string.member_retry
                     }
-                    if (failure.reason == "40001" || failure.reason == "23505") {
+                    if (interestAction && failure.reason == "42501") {
+                        previous.copy(busy = false, message = message, interests = emptyList(),
+                            discoverProfiles = emptyList(), discoverCursor = null)
+                    } else if (interestAction && failure.reason == "40001") {
+                        previous.copy(busy = false, message = message)
+                    } else if (failure.reason == "40001" || failure.reason == "23505") {
                         clearPendingPhoto()
                         previous.copy(page = MemberPage.Drafts, busy = false, message = message, photoPreview = null,
                             canRetryUpload = false)
                     } else if (failure.status in setOf(401, 403) && previous.account != null) {
                         clearPendingPhoto()
+                        interestRequests.clear()
                         try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                         MemberUiState(page = MemberPage.SignIn, message = R.string.member_session_ended)
                     } else previous.copy(busy = false, message = message, canRetryUpload = pendingPhoto != null)
@@ -393,6 +445,7 @@ internal class MemberViewModel(
 
     private companion object {
         val MEMBER_PAGES = setOf(MemberPage.Drafts, MemberPage.EditDraft, MemberPage.Setup,
-            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos, MemberPage.Discover)
+            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos,
+            MemberPage.Discover, MemberPage.Interests)
     }
 }

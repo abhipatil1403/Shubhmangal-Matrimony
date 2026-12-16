@@ -167,6 +167,22 @@ internal class SupabasePasswordSessions private constructor(
         DiscoveryPage(JSONObject(rpc("sm_member_discover", token, body)))
     }
 
+    fun interests(token: String, profile: UUID): List<MemberInterest> = decode {
+        val rows = JSONArray(rpc("sm_member_interests", token, JSONObject().put("p_profile", profile.toString())))
+        List(rows.length()) { MemberInterest(rows.getJSONObject(it)) }
+    }
+
+    fun sendInterest(token: String, profile: UUID, target: UUID, request: UUID) {
+        val body = JSONObject().put("p_profile", profile.toString()).put("p_target", target.toString())
+            .put("p_request", request.toString())
+        rpc("sm_send_member_interest", token, body)
+    }
+
+    fun respondInterest(token: String, profile: UUID, interest: UUID, accept: Boolean) {
+        val body = JSONObject().put("p_profile", profile.toString()).put("p_interest", interest.toString()).put("p_accept", accept)
+        rpc("sm_respond_member_interest", token, body)
+    }
+
     fun photos(token: String, profile: UUID): List<MemberPhoto> = decode {
         val rows = JSONArray(rpc("sm_member_photos", token, JSONObject().put("p_profile", profile.toString())))
         List(rows.length()) { MemberPhoto(rows.getJSONObject(it)) }

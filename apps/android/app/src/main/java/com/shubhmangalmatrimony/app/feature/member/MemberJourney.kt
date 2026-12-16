@@ -39,7 +39,7 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
     val state by model.state.collectAsStateWithLifecycle()
     val goBack = {
         model.navigate(when (state.page) {
-            MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover -> MemberPage.Drafts
+            MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover, MemberPage.Interests -> MemberPage.Drafts
             MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos -> MemberPage.Setup
             MemberPage.SignUp, MemberPage.Recover, MemberPage.ConfirmLink,
             MemberPage.RecoveryLink, MemberPage.NewPassword -> MemberPage.SignIn
@@ -87,8 +87,11 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                         "under_review" -> StatusPanel(stringResource(R.string.member_under_review), stringResource(R.string.member_submitted_detail))
                         "active" -> {
                             StatusPanel(stringResource(R.string.member_profile_active), stringResource(R.string.member_profile_active_detail))
-                            if (model.photosAvailable) PrimaryAction(stringResource(R.string.member_discover), { model.discover() },
-                                Modifier.fillMaxWidth(), loading = state.busy)
+                            if (model.photosAvailable) {
+                                PrimaryAction(stringResource(R.string.member_discover), { model.discover() },
+                                    Modifier.fillMaxWidth(), loading = state.busy)
+                                SecondaryAction(stringResource(R.string.member_interests), model::openInterests, Modifier.fillMaxWidth())
+                            }
                         }
                         "correction_required" -> {
                             val detail = when (outcome.reason) {
@@ -130,6 +133,7 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                 MemberPage.SetupPolicy -> state.policy?.let { PolicyDocument(it, state.busy, model::acceptPolicy) }
                 MemberPage.SetupPhotos -> PhotoSetup(state, model)
                 MemberPage.Discover -> DiscoverProfiles(state, model)
+                MemberPage.Interests -> Interests(state, model)
                 MemberPage.Welcome -> Unit
             }
         }
@@ -147,6 +151,12 @@ private fun DiscoverProfiles(state: MemberUiState, model: MemberViewModel) {
                 Text(profile.name, style = MaterialTheme.typography.titleLarge)
                 Text(listOfNotNull(stringResource(R.string.member_discover_age, profile.age), profile.city).joinToString(" · "),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val sent = state.interests.any { it.direction == "sent" && it.profileId == profile.id && it.status in setOf("pending", "accepted") }
+                if (sent) {
+                    Text(stringResource(R.string.member_interest_sent), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    TextButton({ model.sendInterest(profile) }, enabled = !state.busy) { Text(stringResource(R.string.member_interest_send)) }
+                }
             }
             HorizontalDivider()
         }

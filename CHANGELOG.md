@@ -7,6 +7,8 @@
 - Added bounded retries when the isolated photo worker temporarily loses its processing or cleanup service.
 - Added isolated founder controls to grant and revoke verifier access for an approved staff roster, with an audited return of any open assignment to the queue.
 - Added guarded, paginated discovery for approved members. Native regressions covered both sides of eligibility, blocks, current consent and trusted primary-photo checks.
+- Connected Android discovery to guarded send, receive, accept and decline actions. Accepted interests persist a connection through the existing model.
+- Added a multilingual public enquiry page and isolated gateway. A consented submission persists one CRM lead even when identical requests arrive concurrently.
 - Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.
 - Consolidated the hosted SMTP, Auth, M02 rollout and restore-readiness decisions into one founder action package.
 - Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.

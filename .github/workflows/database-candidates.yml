@@ -76,6 +76,10 @@ jobs:
           db -f supabase/tests/founder_staff.sql
           db -f supabase/candidates/20261217000700_member_discovery.sql
           db -f supabase/tests/member_discovery.sql
+          db -f supabase/candidates/20261217000800_public_enquiries.sql
+          db -f supabase/tests/public_enquiries.sql
+          db -f supabase/candidates/20261217000900_member_interests.sql
+          db -f supabase/tests/member_interests.sql
       - name: Verify Auth, profile persistence and private photos on isolated services
         run: |
           pull_fixture() {
