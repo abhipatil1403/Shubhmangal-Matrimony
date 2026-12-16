@@ -1,0 +1,12 @@
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+local.properties
+.gradle/
+**/build/
+.idea/
+node_modules/
+*.log
+supabase/.temp/
