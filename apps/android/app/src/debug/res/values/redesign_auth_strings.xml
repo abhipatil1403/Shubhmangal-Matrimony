@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_pending">Confirmation pending</string>
+    <string name="auth_pending_body">Confirm your email address before signing in. Check your inbox for the confirmation message.</string>
+    <string name="auth_expired_link">Recovery link expired</string>
+    <string name="auth_expired_link_body">Request a new recovery email and use the most recent link to reset your password.</string>
+    <string name="auth_session_expired">Sign in again</string>
+    <string name="auth_session_expired_body">Your session expired. Sign in with your email and password to continue.</string>
+    <string name="auth_policy">Privacy and consent</string>
+    <string name="auth_policy_body">Control which profile details you share. Use sample details when reviewing these screens.</string>
+    <string name="auth_policy_accept">I understand the privacy and consent information.</string>
+    <string name="auth_policy_required">Acknowledge the privacy information to continue.</string>
+    <string name="onboarding_birth_date">Date of birth</string>
+    <string name="onboarding_primary_photo">Primary photo</string>
+    <string name="onboarding_set_primary">Make primary</string>
+    <string name="onboarding_photo_local">Choose sample photos to review their order and cover. Photos stay on this device.</string>
+    <string name="onboarding_other_language">Other language</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_pending">ईमेल पुष्टी बाकी</string>
+    <string name="auth_pending_body">प्रवेश करण्यापूर्वी ईमेलची पुष्टी करा. पुष्टीकरण संदेशासाठी इनबॉक्स तपासा.</string>
+    <string name="auth_expired_link">पासवर्ड बदलण्याची लिंक कालबाह्य</string>
+    <string name="auth_expired_link_body">नवीन ईमेल मागवा आणि पासवर्ड बदलण्यासाठी सर्वात अलीकडील लिंक वापरा.</string>
+    <string name="auth_session_expired">पुन्हा प्रवेश करा</string>
+    <string name="auth_session_expired_body">तुमचे सत्र संपले. पुढे जाण्यासाठी ईमेल आणि पासवर्डने प्रवेश करा.</string>
+    <string name="auth_policy">गोपनीयता आणि संमती</string>
+    <string name="auth_policy_body">प्रोफाइलमधील कोणती माहिती शेअर करायची ते ठरवा. या स्क्रीन तपासताना काल्पनिक माहिती वापरा.</string>
+    <string name="auth_policy_accept">गोपनीयता आणि संमतीची माहिती मला समजली.</string>
+    <string name="auth_policy_required">पुढे जाण्यासाठी गोपनीयतेची माहिती वाचल्याची पुष्टी करा.</string>
+    <string name="onboarding_birth_date">जन्मतारीख</string>
+    <string name="onboarding_primary_photo">मुख्य फोटो</string>
+    <string name="onboarding_set_primary">मुख्य फोटो करा</string>
+    <string name="onboarding_photo_local">क्रम आणि मुख्य फोटो तपासण्यासाठी नमुना फोटो निवडा. फोटो या फोनवरच राहतात.</string>
+    <string name="onboarding_other_language">इतर भाषा</string>
+</resources>

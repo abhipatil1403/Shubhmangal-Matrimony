@@ -1,5 +1,7 @@
 package com.shubhmangalmatrimony.app.preview
 
+import android.app.DatePickerDialog
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -10,11 +12,18 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.mapSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.*
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 private enum class ProfileStep(@param:StringRes val heading: Int, @param:StringRes val guidance: Int) {
     Ownership(R.string.onboarding_ownership, R.string.onboarding_ownership_body),
@@ -34,18 +43,26 @@ private enum class ReviewStatus(@param:StringRes val title: Int, @param:StringRe
 
 @Composable
 internal fun OnboardingPreview(onExit: () -> Unit) {
-    var stepIndex by remember { mutableIntStateOf(0) }
-    var status by remember { mutableStateOf<ReviewStatus?>(null) }
-    var showStatuses by remember { mutableStateOf(false) }
-    var ownsProfile by remember { mutableStateOf(false) }
-    var consent by remember { mutableStateOf(false) }
-    var consentAttempted by remember { mutableStateOf(false) }
-    var discoverable by remember { mutableStateOf(false) }
-    var photoSelected by remember { mutableStateOf(false) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    var status by rememberSaveable { mutableStateOf<ReviewStatus?>(null) }
+    var showStatuses by rememberSaveable { mutableStateOf(false) }
+    var ownsProfile by rememberSaveable { mutableStateOf(false) }
+    var consent by rememberSaveable { mutableStateOf(false) }
+    var consentAttempted by rememberSaveable { mutableStateOf(false) }
+    var discoverable by rememberSaveable { mutableStateOf(false) }
+    var birthDate by rememberSaveable { mutableStateOf<String?>(null) }
+    val photos = remember { mutableStateListOf<Uri>() }
     val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) photoSelected = true
+        if (uri != null && uri !in photos && photos.size < 3) photos.add(uri)
     }
-    val answers = remember { mutableStateMapOf<Int, String>() }
+    val answers = rememberSaveable(saver = mapSaver(
+        save = { draft -> draft.mapKeys { it.key.toString() } },
+        restore = { saved ->
+            mutableStateMapOf<Int, String>().apply {
+                saved.forEach { (id, value) -> put(id.toInt(), value as String) }
+            }
+        },
+    )) { mutableStateMapOf<Int, String>() }
     val step = ProfileStep.entries[stepIndex]
 
     fun back() {
@@ -63,6 +80,7 @@ internal fun OnboardingPreview(onExit: () -> Unit) {
             val activeStatus = status
             if (activeStatus != null) {
                 val needsCorrection = activeStatus == ReviewStatus.Correction
+                IconTile(if (needsCorrection) BrandIcon.Profile else BrandIcon.Check)
                 StatusPanel(
                     stringResource(activeStatus.title),
                     stringResource(activeStatus.description),
@@ -88,7 +106,10 @@ internal fun OnboardingPreview(onExit: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ScreenHeading(stringResource(step.heading))
-                Text(stringResource(step.guidance), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(if (step == ProfileStep.Photo) R.string.onboarding_photo_local else step.guidance),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 when (step) {
                     ProfileStep.Ownership -> {
                         CheckRow(stringResource(R.string.onboarding_consent), ownsProfile) { ownsProfile = it }
@@ -100,24 +121,29 @@ internal fun OnboardingPreview(onExit: () -> Unit) {
                             Text(stringResource(R.string.onboarding_data_consent_error), color = MaterialTheme.colorScheme.error)
                         }
                     }
-                    ProfileStep.Basics -> Fields(
-                        answers, R.string.gallery_name, R.string.onboarding_community,
-                        R.string.onboarding_tongue, R.string.onboarding_current_city, R.string.onboarding_native_city,
-                    )
-                    ProfileStep.Background -> Fields(
-                        answers, R.string.onboarding_education, R.string.onboarding_career, R.string.onboarding_about,
-                    )
+                    ProfileStep.Basics -> {
+                        Fields(answers, R.string.gallery_name, R.string.onboarding_community)
+                        BirthDateRow(birthDate) { birthDate = it }
+                        TonguePicker(answers)
+                        HorizontalDivider()
+                        Fields(answers, R.string.onboarding_current_city, R.string.onboarding_native_city)
+                    }
+                    ProfileStep.Background -> {
+                        Fields(answers, R.string.onboarding_education, R.string.onboarding_career)
+                        HorizontalDivider()
+                        Fields(answers, R.string.onboarding_about)
+                    }
                     ProfileStep.Family -> Fields(
                         answers, R.string.onboarding_family_details, R.string.onboarding_lifestyle,
                         R.string.onboarding_tradition,
                     )
                     ProfileStep.Photo -> {
-                        if (photoSelected) {
-                            Text(stringResource(R.string.onboarding_photo_selected))
-                            SecondaryAction(stringResource(R.string.onboarding_remove_photo), { photoSelected = false })
-                        }
-                        SecondaryAction(stringResource(R.string.onboarding_pick_photo), {
+                        DraftPhotoGrid(photos, onPick = {
                             pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }, onPrimary = { index ->
+                            photos.add(0, photos.removeAt(index))
+                        }, onRemove = { index ->
+                            photos.removeAt(index)
                         })
                     }
                     ProfileStep.Preferences -> {
@@ -128,7 +154,7 @@ internal fun OnboardingPreview(onExit: () -> Unit) {
                         val name = answers[R.string.gallery_name].orEmpty().trim()
                         val city = answers[R.string.onboarding_current_city].orEmpty().trim()
                         ProfileSummary(name.ifBlank { stringResource(R.string.gallery_sample_profile) }, city)
-                        if (photoSelected) Text(stringResource(R.string.onboarding_photo_selected))
+                        if (photos.isNotEmpty()) Text(stringResource(R.string.onboarding_photo_selected))
                         listOf(R.string.onboarding_education, R.string.onboarding_career, R.string.onboarding_about)
                             .forEach { label ->
                                 val detail = answers[label].orEmpty().trim()
@@ -177,14 +203,54 @@ private fun Fields(answers: MutableMap<Int, String>, vararg labels: Int) {
 }
 
 @Composable
-private fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.TouchTarget)
-            .toggleable(checked, role = Role.Checkbox, onValueChange = onCheckedChange),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
-    ) {
-        Checkbox(checked, onCheckedChange = null)
-        Text(label)
+internal fun CheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = Dimensions.TouchTarget)
+                .toggleable(checked, role = Role.Checkbox, onValueChange = onCheckedChange)
+                .padding(horizontal = Spacing.Small, vertical = Spacing.XSmall),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+        ) {
+            Checkbox(checked, onCheckedChange = null)
+            Text(label)
+        }
+    }
+}
+
+@Composable
+private fun BirthDateRow(value: String?, onChange: (String) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val date = value?.let(LocalDate::parse)
+    val display = date?.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+    SettingsRow(stringResource(R.string.onboarding_birth_date), BrandIcon.Profile, display) {
+        val initial = date ?: LocalDate.now().minusYears(25)
+        DatePickerDialog(context, { _, year, month, day ->
+            onChange(LocalDate.of(year, month + 1, day).toString())
+        }, initial.year, initial.monthValue - 1, initial.dayOfMonth).apply {
+            datePicker.maxDate = System.currentTimeMillis()
+            show()
+        }
+    }
+}
+
+@Composable
+private fun TonguePicker(answers: MutableMap<Int, String>) {
+    val key = R.string.onboarding_tongue
+    var open by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    SettingsRow(stringResource(key), BrandIcon.Language, answers[key]) { open = true }
+    if (open) ActionSheet(stringResource(key), { open = false }) {
+        FormField(stringResource(R.string.preview_search), query, { query = it }, leadingIcon = BrandIcon.Search)
+        listOf("ಕನ್ನಡ", "मराठी", "తెలుగు", "हिन्दी", "English", stringResource(R.string.onboarding_other_language))
+            .filter { it.contains(query.trim(), ignoreCase = true) }
+            .forEach { language ->
+                SettingsRow(language, BrandIcon.Language) {
+                    answers[key] = language
+                    query = ""
+                    open = false
+                }
+            }
     }
 }

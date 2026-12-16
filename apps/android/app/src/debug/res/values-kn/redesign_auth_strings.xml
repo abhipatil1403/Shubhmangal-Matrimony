@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_pending">ದೃಢೀಕರಣ ಬಾಕಿಯಿದೆ</string>
+    <string name="auth_pending_body">ಸೈನ್ ಇನ್ ಮಾಡುವ ಮೊದಲು ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ದೃಢೀಕರಿಸಿ. ದೃಢೀಕರಣ ಸಂದೇಶಕ್ಕಾಗಿ ಇನ್‌ಬಾಕ್ಸ್ ನೋಡಿ.</string>
+    <string name="auth_expired_link">ಮರುಪಡೆಯುವ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ</string>
+    <string name="auth_expired_link_body">ಹೊಸ ಮರುಪಡೆಯುವ ಇಮೇಲ್ ಕೇಳಿ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ಇತ್ತೀಚಿನ ಲಿಂಕ್ ಬಳಸಿ.</string>
+    <string name="auth_session_expired">ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
+    <string name="auth_session_expired_body">ನಿಮ್ಮ ಅಧಿವೇಶನದ ಅವಧಿ ಮುಗಿದಿದೆ. ಮುಂದುವರಿಯಲು ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
+    <string name="auth_policy">ಗೌಪ್ಯತೆ ಮತ್ತು ಸಮ್ಮತಿ</string>
+    <string name="auth_policy_body">ಯಾವ ಪ್ರೊಫೈಲ್ ವಿವರಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬೇಕು ಎಂಬುದನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಈ ಪರದೆಗಳನ್ನು ಪರಿಶೀಲಿಸುವಾಗ ಮಾದರಿ ವಿವರಗಳನ್ನು ಬಳಸಿ.</string>
+    <string name="auth_policy_accept">ಗೌಪ್ಯತೆ ಮತ್ತು ಸಮ್ಮತಿಯ ಮಾಹಿತಿ ನನಗೆ ಅರ್ಥವಾಗಿದೆ.</string>
+    <string name="auth_policy_required">ಮುಂದುವರಿಯಲು ಗೌಪ್ಯತೆ ಮಾಹಿತಿಯನ್ನು ಓದಿರುವುದನ್ನು ದೃಢೀಕರಿಸಿ.</string>
+    <string name="onboarding_birth_date">ಜನ್ಮ ದಿನಾಂಕ</string>
+    <string name="onboarding_primary_photo">ಮುಖ್ಯ ಫೋಟೋ</string>
+    <string name="onboarding_set_primary">ಮುಖ್ಯವಾಗಿಸಿ</string>
+    <string name="onboarding_photo_local">ಕ್ರಮ ಮತ್ತು ಮುಖಪುಟವನ್ನು ಪರಿಶೀಲಿಸಲು ಮಾದರಿ ಫೋಟೋಗಳನ್ನು ಆರಿಸಿ. ಫೋಟೋಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
+    <string name="onboarding_other_language">ಇತರೆ ಭಾಷೆ</string>
+</resources>
