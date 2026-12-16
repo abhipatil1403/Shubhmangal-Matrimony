@@ -1,11 +1,11 @@
-name: Staff web
+name: Staff and founder web
 
 on:
   push:
     branches: [main, 'codex/**']
-    paths: ['apps/web-staff/**', '.github/workflows/staff-web.yml']
+    paths: ['apps/web-staff/**', 'apps/web-founder/**', '.github/workflows/staff-web.yml']
   pull_request:
-    paths: ['apps/web-staff/**', '.github/workflows/staff-web.yml']
+    paths: ['apps/web-staff/**', 'apps/web-founder/**', '.github/workflows/staff-web.yml']
 
 permissions:
   contents: read
@@ -15,9 +15,13 @@ jobs:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: [web-staff, web-founder]
     defaults:
       run:
-        working-directory: apps/web-staff
+        working-directory: apps/${{ matrix.workspace }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -27,4 +31,7 @@ jobs:
           node-version: '22.16.0'
       - run: npm ci
       - run: npm run build
-      - run: npm test
+      - if: matrix.workspace == 'web-staff'
+        run: npm test
+      - if: matrix.workspace == 'web-founder'
+        run: node --check smoke/access.mjs

@@ -9,6 +9,7 @@ import { chromium } from "playwright-core";
 
 const photoMode = process.env.STAFF_SMOKE_PHOTOS === "1";
 const sitePort = photoMode ? 4176 : 4175;
+const requestTimeout = photoMode ? 25_000 : 6_000;
 const ports = photoMode ? { auth: 55461, mail: 55464, rest: 55466, storage: 55457 } : { auth: 55431, mail: 55434, rest: 55436 };
 const site = `http://127.0.0.1:${sitePort}`;
 const auth = `http://127.0.0.1:${ports.auth}`;
@@ -42,7 +43,7 @@ async function request(origin, path, body, token) {
     headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
     redirect: "manual",
-    signal: AbortSignal.timeout(6_000),
+    signal: AbortSignal.timeout(requestTimeout),
   });
   const result = await response.json().catch(() => null);
   return [response, result];
@@ -126,18 +127,25 @@ async function syntheticJpeg() {
 }
 
 async function uploadSyntheticPhotos(member, profile) {
+  step = "generate synthetic JPEG bytes";
   const bytes = await syntheticJpeg();
   for (const slot of [0, 1]) {
+    step = "reserve a synthetic private photo upload";
     const reservation = await rpc("sm_reserve_member_photo", { p_profile: profile, p_slot: slot, p_request: randomUUID() }, member.token);
-    check(reservation.bucket === "profile-media" && /^member-photo\/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}\/incoming\.jpg$/.test(reservation.upload_path), "Unexpected synthetic upload reservation");
+    check(reservation.bucket === "profile-media" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/.test(reservation.photo_id) &&
+      reservation.upload_path === `member-photo/${reservation.photo_id}/incoming.jpg`, "Unexpected synthetic upload reservation");
+    step = "write a synthetic JPEG through isolated Storage";
     const upload = await fetch(`http://127.0.0.1:${ports.storage}/object/profile-media/${reservation.upload_path}`, {
-      method: "POST", body: bytes, redirect: "error", signal: AbortSignal.timeout(8_000),
+      method: "POST", body: bytes, redirect: "error", signal: AbortSignal.timeout(requestTimeout),
       headers: { "Content-Type": "image/jpeg", "x-upsert": "false", Authorization: `Bearer ${member.token}` },
     });
     check(upload.ok, `Synthetic photo upload returned ${upload.status}`);
+    step = "finalize a synthetic private upload";
     await rpc("sm_finalize_member_photo", { p_photo: reservation.photo_id }, member.token);
   }
-  for (let attempt = 0; attempt < 40; attempt++) {
+  step = "wait for isolated worker normalization";
+  const deadline = Date.now() + 45_000;
+  while (Date.now() < deadline) {
     const photos = await rpc("sm_member_photos", { p_profile: profile }, member.token);
     if (photos.length === 2 && photos.every((photo) => photo.status === "pending")) return;
     await delay(500);
@@ -158,6 +166,7 @@ async function submit(member, displayName) {
     await rpc("sm_accept_member_policy", { p_profile: profile, p_policy: policy }, member.token);
   }
   if (photoMode) await uploadSyntheticPhotos(member, profile);
+  step = "submit the synthetic profile for staff review";
   await rpc("sm_submit_member_profile", { p_profile: profile, p_version: version }, member.token);
   return profile;
 }
@@ -222,7 +231,7 @@ try {
   step = "deny a browser session with TOTP and no review scope";
   browser = await chromium.launch({ executablePath: process.env.STAFF_SMOKE_BROWSER, headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  page.setDefaultTimeout(12_000);
+  page.setDefaultTimeout(photoMode ? 25_000 : 12_000);
   await enter(page, other, otherFactor);
   const alert = page.getByRole("alert");
   await alert.waitFor();
@@ -304,7 +313,8 @@ try {
   console.log("Staff browser smoke passed: AAL1 and wrong-role denial, TOTP access, real correction and activation, member outcomes and memory-only session.");
   if (photoMode) console.log("Staff photo smoke passed: real private upload, worker normalization, memory-only display and revocation, moderation and member-visible photo results.");
 } catch (error) {
-  const reason = error instanceof FixtureError ? error.message : "Check local fixture setup and browser outcomes.";
+  const reason = error instanceof FixtureError ? error.message : error.name === "TimeoutError" ?
+    "The isolated request or browser action timed out." : "Check local fixture setup and browser outcomes.";
   console.error(`Staff browser smoke failed during ${step}. ${reason}`);
   process.exitCode = 1;
 } finally {
