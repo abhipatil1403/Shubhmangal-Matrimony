@@ -1,7 +1,8 @@
 # Implementation backlog
 - [x] Bootstrap · Inspect repository and local tooling, preserve brand and SQL, document engineering contracts and initialise GitHub. See the [development guide](DEVELOPMENT.md).
 - [x] M01 · Establish the single-module Android foundation, pinned wrapper, branded launch and saved appearance modes. See the [build and verification guide](DEVELOPMENT.md#build-and-verification).
-- [ ] Before backend integration · Reconcile the live schema and settings through read-only inspection, establish an isolated test baseline and verify functional security. See the [archive checklist](../supabase/history/README.md#reconciliation-checklist).
+- [x] M02 repository slice · Review the archived RPCs and schema, prepare read-only inventory and audit-role checks, and add isolated test coverage and a discovery migration draft. See the [database runbook](DATABASE.md).
+- [ ] M02 live gate · Verify the dedicated audit role and reconcile hosted schema, grants, bucket metadata, history, and Auth settings. Review a clean-install baseline, then validate functional, HTTP and concurrency tests on isolated synthetic data before Android auth.
 - [ ] Auth/session: email/password, recovery strategy, session restore, restricted accounts; no SMS.
 - [ ] Onboarding: complete profile/preferences/consent RPCs and UI; adult/community checks.
 - [ ] Founder MFA/RBAC and review/approval workflow; audit and safety tests.

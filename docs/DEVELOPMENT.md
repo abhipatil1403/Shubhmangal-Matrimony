@@ -59,4 +59,16 @@ The single `:app` module uses the `com.shubhmangalmatrimony.app` application ID 
 | `feature.welcome`, `feature.appearance` | Stateless welcome UI, appearance dialog and ViewModel. Selection events flow to the ViewModel and state flows back to the UI. |
 | `data.settings` | One app-private appearance preference |
 
-The build has no Supabase configuration requirement. Add domain code and backend adapters when the first feature needs them. The next milestone is read-only Supabase reconciliation and an isolated functional security baseline. The development workstation has Supabase CLI 2.15.5 and PostgreSQL client 18.1. Docker's daemon was unavailable during bootstrap.
+The build has no Supabase configuration requirement. Add domain code and backend adapters when the first feature needs them. See the [database runbook](DATABASE.md) and [Auth contract](AUTH.md) before backend integration.
+
+## M01 Android lint follow-up
+
+| M01 warning group | M02 disposition |
+| --- | --- |
+| Backup and data extraction | Explicitly disable legacy backup and exclude app data from Android 12+ cloud backup and device transfer before storing sessions. |
+| Obsolete API 26 icon directory | The approved launcher resource already lives in `mipmap-anydpi`. The stale empty directory from local development was absent from Git. |
+| `localeConfig` API level | Intentional. Per-app language selection is available on Android 13+, and older devices use the device locale. |
+| Monochrome launcher art | Await an approved monochrome layer. The original artwork remains byte-identical. |
+| Newer Gradle, Android plugin, Kotlin and AndroidX versions | Keep the validated pins for this milestone. Review upgrades together with their compatibility and release notes in a tooling slice. |
+
+[Android Auto Backup and device transfer](https://developer.android.com/identity/data/autobackup)

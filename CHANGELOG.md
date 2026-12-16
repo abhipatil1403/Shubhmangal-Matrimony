@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Added the M02 archive security review, read-only catalog and audit-role checks, isolated security assertions, a discovery eligibility draft, and a password Auth preparation guide. Hosted reconciliation and baseline approval remain open.
+- Added explicit Android backup and device-transfer rules ahead of future session storage.
 - Added the M01 native Android foundation with a JDK 17 Gradle wrapper, API 36 build, a single Compose app module and a public-repository CI check.
 - Added a branded native splash, adaptive launcher icon, accessible welcome screen, and English, Marathi and Kannada resources for the saved appearance setting.
 - Established the repository bootstrap with product, development, design, security and Supabase API documentation.
