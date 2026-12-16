@@ -165,6 +165,10 @@ async function submit(member, displayName) {
   for (const policy of [fixture.terms, fixture.privacy]) {
     await rpc("sm_accept_member_policy", { p_profile: profile, p_policy: policy }, member.token);
   }
+  const declaration = await rpc("sm_member_community_declaration", { p_profile: profile }, member.token);
+  await rpc("sm_record_member_community_declaration", {
+    p_profile: profile, p_declaration_version: declaration.declaration_version, p_declared: true,
+  }, member.token);
   if (photoMode) await uploadSyntheticPhotos(member, profile);
   step = "submit the synthetic profile for staff review";
   await rpc("sm_submit_member_profile", { p_profile: profile, p_version: version }, member.token);

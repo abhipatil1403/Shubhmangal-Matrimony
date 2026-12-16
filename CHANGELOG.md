@@ -11,6 +11,8 @@
 - Added a multilingual public enquiry page and isolated gateway. A consented submission persists one CRM lead even when identical requests arrive concurrently.
 - Added an AAL2 founder enquiry queue with audited detail reads and versioned close and do-not-contact decisions.
 - Connected Android to guarded persistent conversations. Native tests cover one conversation per accepted connection, same-key message retries and block-first denial.
+- Added a separate, explicit Lingayat self-declaration for editable profiles. Submission and publication enforce the current version.
+- Added an optional private Realtime signal for active conversations. Android uses the signal to reload authorized history through the existing API.
 - Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.
 - Consolidated the hosted SMTP, Auth, M02 rollout and restore-readiness decisions into one founder action package.
 - Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.

@@ -29,7 +29,7 @@ The founder supplied this as the required configuration. The table records the s
 | Other methods | Google, other third-party providers, phone/SMS OTP, magic links, email OTP, anonymous sign-in and manual linking listed as disabled. |
 | Staff | TOTP MFA required for the founder and staff. Enforcement of AAL2 on future staff endpoints requires a server-side test. |
 
-Confirm how the project enforces the magic-link and email-OTP requirement while email/password remains enabled. Supabase documents both flows under its email/passwordless configuration. Omitting their buttons in Android does not establish that the underlying Auth routes reject them. Test this only on an approved local or isolated Auth instance. [Supabase passwordless email sign-in](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+Verify the separate `external_email_magic_link_disabled` hosted setting and both passwordless routes as part of the approved Auth rollout. The [founder action package](HOSTED-FOUNDER-ACTIONS.md#1-review-settings-and-approve-a-bounded-change) records the readback and runtime checks for confirmation, recovery and previously issued credentials. The isolated fixture uses the equivalent `GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED=false`. [Supabase Auth Management API](https://supabase.com/docs/reference/api/v1-update-auth-service-config)
 
 ## Remaining dashboard checks
 
@@ -58,6 +58,8 @@ The [isolated Auth test](../supabase/tests/auth_mail_smoke.py) passed minimum pa
 Hosted configuration requires verified HTTPS App Links for confirmation and recovery and a release build with an approved backend configuration. The default APK configuration continues to use the existing preview entry points.
 
 The API 34 emulator confirmed real password sign-in, a protected refresh record, draft restoration after force-stop, persistent editing, saved privacy settings, current policy acceptance, native private photo upload and preview, and restored submission status. The local scenario was recovered after UI automation and temporary service failures. Full device confirmation and recovery remain separate from the passing PKCE HTTP tests.
+
+A separate synthetic reviewer used real GoTrue TOTP in Chromium to claim that submitted profile, preview its trusted image, approve the primary photo and activate the profile. The Android member reloaded the same account and saw the approved state.
 
 ### Private Storage fixture
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_declaration">ಸಮುದಾಯದ ಸ್ವಯಂ ಘೋಷಣೆ</string>
+    <string name="member_declaration_text">ನಾನು ಲಿಂಗಾಯತ ಸಮುದಾಯಕ್ಕೆ ಸೇರಿದ್ದೇನೆ ಮತ್ತು ಈ ಪ್ರೊಫೈಲ್ ಅನ್ನು ನನಗಾಗಿಯೇ ರಚಿಸುತ್ತಿದ್ದೇನೆ.</string>
+    <string name="member_declaration_confirm">ಘೋಷಣೆಯನ್ನು ದೃಢಪಡಿಸಿ</string>
+    <string name="member_declaration_done">ಘೋಷಣೆ ದಾಖಲಾಗಿದೆ</string>
+</resources>

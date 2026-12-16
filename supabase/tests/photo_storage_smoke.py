@@ -111,6 +111,9 @@ def review_and_publish(database, owner, another, profile, photo, normalized_path
         status, _, _ = smoke.request(smoke.REST, "/rpc/sm_accept_member_policy",
                                      {"p_profile": profile, "p_policy": policy["policy_id"]}, owner)
         smoke.check(status in (200, 204), "Member could not accept the current fixture policy")
+    declaration = member_rpc(owner, "sm_member_community_declaration", {"p_profile": profile})
+    member_rpc(owner, "sm_record_member_community_declaration", {"p_profile": profile,
+               "p_declaration_version": declaration["declaration_version"], "p_declared": True})
     member_rpc(owner, "sm_submit_member_profile", {"p_profile": profile, "p_version": version})
 
     reviewer = member()
@@ -268,6 +271,7 @@ def main(keep, worker):
             "GOTRUE_SITE_URL": smoke.CALLBACK, "GOTRUE_URI_ALLOW_LIST": smoke.CALLBACK, "GOTRUE_DB_DRIVER": "postgres",
             "GOTRUE_DB_NAMESPACE": "auth", "GOTRUE_JWT_EXP": "3600", "GOTRUE_JWT_AUD": "authenticated",
             "GOTRUE_JWT_DEFAULT_GROUP_NAME": "authenticated", "GOTRUE_EXTERNAL_EMAIL_ENABLED": "true",
+            "GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED": "false",
             "GOTRUE_MAILER_AUTOCONFIRM": "false", "GOTRUE_MAILER_URLPATHS_CONFIRMATION": "/verify",
             "GOTRUE_PASSWORD_MIN_LENGTH": "12", "GOTRUE_SMTP_HOST": mail, "GOTRUE_SMTP_PORT": "1025",
             "GOTRUE_SMTP_ADMIN_EMAIL": "auth@example.test", "GOTRUE_SMTP_MAX_FREQUENCY": "0s",
@@ -277,7 +281,7 @@ def main(keep, worker):
                      "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql", "20261217000300_member_submission.sql",
                      "20261217000400_staff_review.sql", "20261217000500_private_member_photos.sql",
                      "20261217000700_member_discovery.sql", "20261217000900_member_interests.sql",
-                     "20261217001100_member_conversations.sql"):
+                     "20261217001100_member_conversations.sql", "20261217001300_community_declaration.sql"):
             smoke.sql(database, file=smoke.SUPABASE / "candidates" / name)
         if keep or worker:
             smoke.sql(database, file=smoke.SUPABASE / "test-fixtures/member_onboarding.sql")

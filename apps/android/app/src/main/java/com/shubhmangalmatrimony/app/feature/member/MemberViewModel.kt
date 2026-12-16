@@ -14,6 +14,7 @@ import com.shubhmangalmatrimony.app.data.auth.InvalidEmailLink
 import com.shubhmangalmatrimony.app.data.auth.InvalidPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberAccessDenied
 import com.shubhmangalmatrimony.app.data.auth.MemberAccount
+import com.shubhmangalmatrimony.app.data.auth.MemberCommunityDeclaration
 import com.shubhmangalmatrimony.app.data.auth.MemberConnection
 import com.shubhmangalmatrimony.app.data.auth.MemberDraft
 import com.shubhmangalmatrimony.app.data.auth.MemberInterest
@@ -31,8 +32,15 @@ import com.shubhmangalmatrimony.app.data.auth.OnboardingBasics
 import com.shubhmangalmatrimony.app.data.auth.OnboardingCatalog
 import com.shubhmangalmatrimony.app.data.auth.SupabasePasswordSessions
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -43,7 +51,7 @@ import java.util.UUID
 
 internal enum class MemberPage {
     Restore, Welcome, SignIn, SignUp, Recover, ConfirmLink, RecoveryLink, NewPassword, Restricted, Drafts, EditDraft,
-    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover, Interests, Connections, Conversation,
+    Setup, SetupBasics, SetupDeclaration, SetupPrivacy, SetupPolicy, SetupPhotos, Discover, Interests, Connections, Conversation,
 }
 
 internal data class MemberUiState(
@@ -54,6 +62,7 @@ internal data class MemberUiState(
     val drafts: List<MemberDraft> = emptyList(),
     val editing: MemberDraft? = null,
     val submission: MemberSubmission? = null,
+    val declaration: MemberCommunityDeclaration? = null,
     val outcome: MemberReviewOutcome? = null,
     val catalog: OnboardingCatalog? = null,
     val searched: Boolean = false,
@@ -75,6 +84,7 @@ internal data class MemberUiState(
 internal class MemberViewModel(
     private val api: SupabasePasswordSessions,
     private val sessions: MemberSessions,
+    private val messageSignals: MemberChatSignals? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(MemberUiState())
     val state = mutableState.asStateFlow()
@@ -84,6 +94,7 @@ internal class MemberViewModel(
     private var pendingPhoto: PendingPhoto? = null
     private val interestRequests = mutableMapOf<UUID, UUID>()
     private var pendingMessage: PendingMessage? = null
+    private var refreshAfterOperation = false
 
     init { restore() }
 
@@ -106,7 +117,8 @@ internal class MemberViewModel(
             }
             return
         }
-        if (page in setOf(MemberPage.Setup, MemberPage.SetupPrivacy, MemberPage.SetupPolicy) && current.submission == null) return
+        if (page in setOf(MemberPage.Setup, MemberPage.SetupDeclaration, MemberPage.SetupPrivacy, MemberPage.SetupPolicy) &&
+            current.submission == null) return
         verifier = null
         recovery = null
         mutableState.value = current.copy(page = page, message = null, editing = current.editing.takeUnless { page == MemberPage.Drafts },
@@ -267,6 +279,27 @@ internal class MemberViewModel(
         }
     }
 
+    fun watchMessageSignals(): Flow<Unit> {
+        val account = state.value.account ?: return emptyFlow()
+        val signals = messageSignals ?: return emptyFlow()
+        return flow {
+            val token = withContext(Dispatchers.IO) { requireMemberToken() }
+            emitAll(signals.events(account.id, token))
+        }.retryWhen { failure, attempt ->
+            if (failure !is ChatSignalTransportFailure || attempt >= 3) return@retryWhen false
+            delay(1_000L * (1L shl attempt.toInt()))
+            true
+        }.catch { failure ->
+            if (failure !is IOException) throw failure
+        }
+    }
+
+    fun onMessageSignal() {
+        val current = state.value
+        if (current.page != MemberPage.Conversation) return
+        if (current.busy) refreshAfterOperation = true else refreshMessages()
+    }
+
     fun sendMessage(value: String) {
         val current = state.value
         val profile = current.outcome?.profileId ?: return
@@ -289,7 +322,18 @@ internal class MemberViewModel(
         val draft = current.editing ?: return
         submit(MemberPage.EditDraft) {
             val token = requireMemberToken()
-            current.copy(page = MemberPage.Setup, message = null, submission = api.submission(token, draft.id))
+            current.copy(page = MemberPage.Setup, message = null, submission = api.submission(token, draft.id),
+                declaration = api.communityDeclaration(token, draft.id))
+        }
+    }
+
+    fun recordDeclaration() {
+        val current = state.value
+        val profile = current.editing ?: return
+        val declaration = current.declaration?.takeUnless { it.declared } ?: return
+        submit(MemberPage.SetupDeclaration) {
+            val recorded = api.recordCommunityDeclaration(requireMemberToken(), profile.id, declaration.version)
+            current.copy(page = MemberPage.Setup, message = R.string.member_declaration_done, declaration = recorded)
         }
     }
 
@@ -325,6 +369,7 @@ internal class MemberViewModel(
         val current = state.value
         val profile = current.editing ?: return
         val submission = current.submission ?: return
+        if (current.declaration?.declared != true) return
         submit(MemberPage.Setup) {
             api.submitProfile(requireMemberToken(), profile.id, submission.version)
             profileState().copy(message = R.string.member_submitted)
@@ -489,6 +534,10 @@ internal class MemberViewModel(
                     previous.copy(busy = false, message = R.string.member_retry, canRetryUpload = pendingPhoto != null)
                 }
             }
+            if (refreshAfterOperation) {
+                refreshAfterOperation = false
+                if (state.value.page == MemberPage.Conversation) refreshMessages()
+            }
         }
     }
 
@@ -521,7 +570,7 @@ internal class MemberViewModel(
 
     private companion object {
         val MEMBER_PAGES = setOf(MemberPage.Drafts, MemberPage.EditDraft, MemberPage.Setup,
-            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos,
+            MemberPage.SetupBasics, MemberPage.SetupDeclaration, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos,
             MemberPage.Discover, MemberPage.Interests, MemberPage.Connections, MemberPage.Conversation)
     }
 }

@@ -84,6 +84,16 @@ jobs:
           db -f supabase/tests/founder_enquiries.sql
           db -f supabase/candidates/20261217001100_member_conversations.sql
           db -f supabase/tests/member_conversations.sql
+          if db -f supabase/candidates/20261217001200_member_message_signals.sql > "$RUNNER_TEMP/realtime-preflight.log" 2>&1; then
+            echo 'Realtime candidate unexpectedly installed without the managed boundary'
+            exit 1
+          fi
+          grep -Fq 'Managed Realtime Broadcast from Database is required' "$RUNNER_TEMP/realtime-preflight.log"
+          db -f supabase/test-fixtures/realtime_boundary.sql
+          db -f supabase/candidates/20261217001200_member_message_signals.sql
+          db -f supabase/tests/member_message_signals.sql
+          db -f supabase/candidates/20261217001300_community_declaration.sql
+          db -f supabase/tests/community_declaration.sql
       - name: Verify Auth, profile persistence and private photos on isolated services
         run: |
           pull_fixture() {

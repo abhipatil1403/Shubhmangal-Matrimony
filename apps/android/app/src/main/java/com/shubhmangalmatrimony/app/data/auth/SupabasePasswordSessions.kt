@@ -135,6 +135,16 @@ internal class SupabasePasswordSessions private constructor(
         MemberSubmission(JSONObject(rpc("sm_member_submission", token, JSONObject().put("p_profile", profile.toString()))))
     }
 
+    fun communityDeclaration(token: String, profile: UUID): MemberCommunityDeclaration = decode {
+        val body = JSONObject().put("p_profile", profile.toString())
+        MemberCommunityDeclaration(JSONObject(rpc("sm_member_community_declaration", token, body)))
+    }
+
+    fun recordCommunityDeclaration(token: String, profile: UUID, version: Int): MemberCommunityDeclaration = decode {
+        val body = JSONObject().put("p_profile", profile.toString()).put("p_declaration_version", version).put("p_declared", true)
+        MemberCommunityDeclaration(JSONObject(rpc("sm_record_member_community_declaration", token, body)))
+    }
+
     fun onboardingCatalog(token: String, query: String): OnboardingCatalog = decode {
         OnboardingCatalog(JSONObject(rpc("sm_member_onboarding_catalog", token, JSONObject().put("p_city_query", query))))
     }

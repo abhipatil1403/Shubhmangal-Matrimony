@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.shubhmangalmatrimony.app.R
 import com.shubhmangalmatrimony.app.core.design.BrandIcon
 import com.shubhmangalmatrimony.app.core.design.FormField
@@ -64,8 +67,14 @@ internal fun Connections(state: MemberUiState, model: MemberViewModel) {
 internal fun Conversation(state: MemberUiState, model: MemberViewModel) {
     var body by remember(state.conversationId) { mutableStateOf("") }
     val keyboard = LocalSoftwareKeyboardController.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(state.lastSentMessage) {
         if (state.lastSentMessage != null) body = ""
+    }
+    LaunchedEffect(state.conversationId, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            model.watchMessageSignals().collect { model.onMessageSignal() }
+        }
     }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {

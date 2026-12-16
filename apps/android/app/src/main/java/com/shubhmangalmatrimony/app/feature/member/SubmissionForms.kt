@@ -31,6 +31,7 @@ import com.shubhmangalmatrimony.app.core.design.ScreenHeading
 import com.shubhmangalmatrimony.app.core.design.SecondaryAction
 import com.shubhmangalmatrimony.app.core.design.SettingsRow
 import com.shubhmangalmatrimony.app.core.design.StatusPanel
+import com.shubhmangalmatrimony.app.data.auth.MemberCommunityDeclaration
 import com.shubhmangalmatrimony.app.data.auth.MemberPolicy
 import com.shubhmangalmatrimony.app.data.auth.MemberPrivacy
 import com.shubhmangalmatrimony.app.data.auth.MemberSubmission
@@ -39,13 +40,16 @@ import com.shubhmangalmatrimony.app.data.auth.OnboardingCatalog
 import java.security.MessageDigest
 
 @Composable
-internal fun SubmissionOverview(submission: MemberSubmission, busy: Boolean, model: MemberViewModel) {
+internal fun SubmissionOverview(submission: MemberSubmission, declaration: MemberCommunityDeclaration?, busy: Boolean, model: MemberViewModel) {
     if (submission.status == "submitted") {
         StatusPanel(stringResource(R.string.member_submitted), stringResource(R.string.member_submitted_detail))
         return
     }
     ScreenHeading(stringResource(R.string.member_profile_setup))
     SecondaryAction(stringResource(R.string.member_setup_basics), { model.navigate(MemberPage.SetupBasics) }, Modifier.fillMaxWidth())
+    SettingsRow(stringResource(R.string.member_declaration), BrandIcon.Shield, stringResource(
+        if (declaration?.declared == true) R.string.member_declaration_done else R.string.member_declaration_confirm,
+    )) { model.navigate(MemberPage.SetupDeclaration) }
     SecondaryAction(stringResource(R.string.member_setup_privacy), { model.navigate(MemberPage.SetupPrivacy) }, Modifier.fillMaxWidth())
     if (model.photosAvailable) {
         SecondaryAction(stringResource(R.string.member_photos), model::openPhotos, Modifier.fillMaxWidth())
@@ -63,10 +67,18 @@ internal fun SubmissionOverview(submission: MemberSubmission, busy: Boolean, mod
     } else {
         Text(stringResource(R.string.member_policy_unavailable))
     }
-    val canSubmit = submission.basicsComplete && readable && submission.policies.all { it.accepted }
-    if (!canSubmit && readable) Text(stringResource(R.string.member_setup_incomplete))
+    val detailsReady = submission.basicsComplete && readable && submission.policies.all { it.accepted }
+    if (!detailsReady && readable) Text(stringResource(R.string.member_setup_incomplete))
     PrimaryAction(stringResource(R.string.member_submit_profile), model::submitProfile, Modifier.fillMaxWidth(),
-        enabled = canSubmit, loading = busy)
+        enabled = detailsReady && declaration?.declared == true, loading = busy)
+}
+
+@Composable
+internal fun DeclarationForm(declaration: MemberCommunityDeclaration, busy: Boolean, onConfirm: () -> Unit) {
+    ScreenHeading(stringResource(R.string.member_declaration))
+    Text(stringResource(R.string.member_declaration_text))
+    if (declaration.declared) Text(stringResource(R.string.member_declaration_done))
+    else PrimaryAction(stringResource(R.string.member_declaration_confirm), onConfirm, Modifier.fillMaxWidth(), loading = busy)
 }
 
 @Composable

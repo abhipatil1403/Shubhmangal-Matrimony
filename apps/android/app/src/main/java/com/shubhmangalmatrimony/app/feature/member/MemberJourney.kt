@@ -40,7 +40,7 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
     val goBack = {
         model.navigate(when (state.page) {
             MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover, MemberPage.Interests, MemberPage.Connections -> MemberPage.Drafts
-            MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos -> MemberPage.Setup
+            MemberPage.SetupBasics, MemberPage.SetupDeclaration, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos -> MemberPage.Setup
             MemberPage.SignUp, MemberPage.Recover, MemberPage.ConfirmLink,
             MemberPage.RecoveryLink, MemberPage.NewPassword -> MemberPage.SignIn
             else -> MemberPage.Welcome
@@ -132,10 +132,11 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                     if (state.editing != null) SecondaryAction(stringResource(R.string.member_continue_setup), model::openSetup,
                         Modifier.fillMaxWidth())
                 }
-                MemberPage.Setup -> state.submission?.let { SubmissionOverview(it, state.busy, model) }
+                MemberPage.Setup -> state.submission?.let { SubmissionOverview(it, state.declaration, state.busy, model) }
                 MemberPage.SetupBasics -> state.submission?.let {
                     BasicsForm(it.basics, state.catalog, state.searched, state.busy, model::searchCities, model::saveBasics)
                 }
+                MemberPage.SetupDeclaration -> state.declaration?.let { DeclarationForm(it, state.busy, model::recordDeclaration) }
                 MemberPage.SetupPrivacy -> state.submission?.let { PrivacyForm(it.privacy, state.busy, model::savePrivacy) }
                 MemberPage.SetupPolicy -> state.policy?.let { PolicyDocument(it, state.busy, model::acceptPolicy) }
                 MemberPage.SetupPhotos -> PhotoSetup(state, model)

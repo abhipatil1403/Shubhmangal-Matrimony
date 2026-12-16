@@ -136,6 +136,11 @@ def exercise_submission(token, other_token, recovery_token, profile, version):
     privacy = {**profile_body, "p_version": next_version, "p_discoverable": False, "p_photo_visibility": "approved_requests",
                "p_income_visible": False, "p_family_visible": False, "p_activity_visible": False}
     next_version = response_json(REST, "/rpc/sm_set_member_draft_privacy", privacy, token, "Save draft privacy")
+    declaration = response_json(REST, "/rpc/sm_member_community_declaration", profile_body, token, "Read community declaration")
+    check(not declaration["declared"], "The synthetic draft already had a community declaration")
+    attestation = {**profile_body, "p_declaration_version": declaration["declaration_version"], "p_declared": True}
+    check(response_json(REST, "/rpc/sm_record_member_community_declaration", attestation, token,
+                        "Record the synthetic member declaration")["declared"], "Declaration did not persist")
     submit_path = "/rpc/sm_submit_member_profile"
     submission = {**profile_body, "p_version": next_version}
     check(request(REST, "/rpc/sm_submit_profile", profile_body, token)[0] in (401, 403, 404),
@@ -180,6 +185,12 @@ def exercise():
                               {"auth_code": codes[0], "code_verifier": sign_up_verifier}, None, "Confirmation PKCE exchange failed")
     check(request(AUTH, "/logout?scope=local", {}, confirmed["access_token"])[0] == 204,
           "Confirmation session was not revoked")
+    for path, body in (("/magiclink", {"email": email}), ("/otp", {"email": email, "create_user": False})):
+        check(request(AUTH, path + redirect, body)[0] in (400, 403), "A passwordless email request was accepted")
+    status, inbox, _ = request(MAIL, "/api/v1/messages")
+    check(status == 200 and sum(any(address["Address"] == email for address in message["To"])
+                                for message in json.loads(inbox)["messages"]) == 1,
+          "A passwordless request delivered email to the synthetic member")
     status, body, _ = request(AUTH, "/token?grant_type=password", signup)
     check(status == 200, "Confirmed member could not sign in")
     first = json.loads(body)
@@ -320,6 +331,7 @@ def main(android_fixture):
             "GOTRUE_JWT_AUD": "authenticated",
             "GOTRUE_JWT_DEFAULT_GROUP_NAME": "authenticated",
             "GOTRUE_EXTERNAL_EMAIL_ENABLED": "true",
+            "GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED": "false",
             "GOTRUE_MAILER_AUTOCONFIRM": "false",
             "GOTRUE_MAILER_URLPATHS_CONFIRMATION": "/verify",
             "GOTRUE_MAILER_URLPATHS_RECOVERY": "/verify",
@@ -336,7 +348,8 @@ def main(android_fixture):
         wait_for(lambda: request(AUTH, "/health")[0] == 200, "Disposable Auth did not start")
         for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
                      "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql",
-                     "20261217000300_member_submission.sql", "20261217000400_staff_review.sql"):
+                     "20261217000300_member_submission.sql", "20261217000400_staff_review.sql",
+                     "20261217001300_community_declaration.sql"):
             sql(database, file=SUPABASE / "candidates" / name)
         sql(database, file=SUPABASE / "test-fixtures" / "member_onboarding.sql")
         docker("run", "-d", "--pull=never", "--name", rest, "--network", project, "-p", "127.0.0.1:55436:3000",

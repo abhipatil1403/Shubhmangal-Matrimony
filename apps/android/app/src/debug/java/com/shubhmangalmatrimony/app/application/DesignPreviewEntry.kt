@@ -36,7 +36,8 @@ internal fun WelcomeEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit
             val factory = viewModelFactory {
                 initializer {
                     val api = SupabasePasswordSessions.isolated(photos = BuildConfig.ISOLATED_PHOTO_APP)
-                    MemberViewModel(api, MemberSessions(api, KeystoreRefreshTokenStore(activity.applicationContext)))
+                    val signals = BuildConfig.ISOLATED_REALTIME_ANON_KEY.takeIf(String::isNotEmpty)?.let(::IsolatedMemberChatSignals)
+                    MemberViewModel(api, MemberSessions(api, KeystoreRefreshTokenStore(activity.applicationContext)), signals)
                 }
             }
             ViewModelProvider(activity, factory)[MemberViewModel::class.java]
