@@ -15,10 +15,10 @@ The inventory follows the member workflows in [PROJECT.md](PROJECT.md). Open **S
 | Launch | Welcome, appearance, system splash | Implemented and validated |
 | Access | Language, sign-in, create account, confirm email, forgot password, recovery email status, reset password, restricted account, maintenance and update | UI foundation implemented |
 | Member navigation | Discover, Search, Interests, Chats and Profile roots | UI foundation implemented |
-| Onboarding | Ownership and consent, personal and cultural details, mother tongue, locations, education, career, family, lifestyle, about me, traditions, partner and privacy preferences, review and submission | Shared template available |
-| Profile media and lifecycle | Photo selection and private uploads, preview, pending approval, correction required, approved, rejected and suspended | Pending implementation |
-| Discovery | Discover home, recommended, recently active, new, filters, results, member details, match explanation, shortlist and saved searches | Pending implementation |
-| Member media | Profile photo gallery and authorised sharing | Pending implementation |
+| Onboarding | Self-ownership confirmation, personal and cultural details, mother tongue, locations, education, career, family, lifestyle, about me, traditions, partner and privacy preferences, profile summary, simulated submission and pending review | UI foundation implemented |
+| Onboarding and lifecycle | Formal consent and date of birth validation, full member preview, correction required, approval, rejection and suspension | Pending implementation |
+| Discovery | Discover home, recommended, recently active, new, search, city filter, results, member details, match explanation, shortlist and one saved search | UI foundation implemented |
+| Profile media | Photo selection and private uploads, profile photo gallery and authorised sharing | Pending implementation |
 | Interests and messaging | Received, sent and accepted, interest detail, contact access, conversations, delivery states, conversation info, block and report | Pending implementation |
 | Account | My profile, edit, partner preferences, privacy, notifications, security, language, appearance, blocked profiles, pause, match found and deletion | Shared template available |
 | Member support | Verification centre, safety centre, help centre, support tickets and notification centre | Pending implementation |

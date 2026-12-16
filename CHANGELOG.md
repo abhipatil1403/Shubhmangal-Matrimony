@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a local profile setup flow, editorial Discover and profile layouts, searchable sample profiles, a city filter, shortlisting and a saved-search example in debug builds.
 - Added a debug-only member navigation shell and local previews for sign-in, registration, confirmation, recovery, language and account availability states.
 - Added shared Android design components for forms, profile summaries, status panels, dialogs and sheets. Refined the branded welcome and added a translated debug-only component gallery.
 - Closed M02 acceptance after confirming the hosted billing constraints and backing index. Finalised the release report and prepared the M03 design-system plan for founder review. Hosted deployment remains pending.

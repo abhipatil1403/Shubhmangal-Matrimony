@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.SecondaryScrollableTabRow
+import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -49,7 +49,7 @@ internal fun MemberScaffold(
                 Column(Modifier.navigationBarsPadding()) {
                     HorizontalDivider()
                     if (expandedLabels) {
-                        ScrollableTabRow(
+                        SecondaryScrollableTabRow(
                             selectedTabIndex = selectedIndex,
                             edgePadding = Spacing.XSmall,
                             divider = {},
@@ -57,7 +57,7 @@ internal fun MemberScaffold(
                             tabs = tabs,
                         )
                     } else {
-                        TabRow(
+                        SecondaryTabRow(
                             selectedTabIndex = selectedIndex,
                             divider = {},
                             containerColor = MaterialTheme.colorScheme.surface,

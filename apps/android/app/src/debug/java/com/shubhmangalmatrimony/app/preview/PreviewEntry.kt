@@ -50,6 +50,7 @@ internal fun ScreenPreviewEntry(theme: ThemeMode, onThemeSelected: (ThemeMode) -
 @Composable
 private fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit, onClose: () -> Unit) {
     val nav = rememberNavController()
+    val currentTheme by rememberUpdatedState(theme)
     NavHost(nav, startDestination = PreviewHome) {
         composable(PreviewHome) { PreviewIndex(nav, onClose) }
         composable(Language) { LanguageScreen { nav.popBackStack() } }
@@ -61,7 +62,7 @@ private fun PreviewGraph(theme: ThemeMode, onThemeSelected: (ThemeMode) -> Unit,
                 onLanguage = { nav.navigate(Language) },
             )
             if (showAppearance) {
-                AppearanceDialog(theme, onThemeSelected, onDismiss = { showAppearance = false })
+                AppearanceDialog(currentTheme, onThemeSelected, onDismiss = { showAppearance = false })
             }
         }
         authPreviewRoutes(nav)
