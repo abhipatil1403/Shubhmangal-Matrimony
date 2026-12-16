@@ -104,6 +104,12 @@ def methods(token):
     return {entry["method"] for entry in claims["amr"]}
 
 
+def pkce_proof():
+    verifier = secrets.token_urlsafe(48)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    return verifier, {"code_challenge": challenge, "code_challenge_method": "s256"}
+
+
 def response_json(base, path, body, token, step):
     status, response, _ = request(base, path, body, token)
     if status != 200:
@@ -113,14 +119,53 @@ def response_json(base, path, body, token, step):
     return json.loads(response)
 
 
+def exercise_submission(token, other_token, recovery_token, profile, version):
+    profile_body = {"p_profile": profile}
+    summary_path = "/rpc/sm_member_submission"
+    for unauthorized in (other_token, recovery_token):
+        check(request(REST, summary_path, profile_body, unauthorized)[0] == 403,
+              "Onboarding exposed an unauthorized draft")
+    initial = response_json(REST, summary_path, profile_body, token, "Read submission prerequisites")
+    check(initial["policies_available"] and not initial["basics_complete"], "Invalid draft prerequisites")
+    catalog = response_json(REST, "/rpc/sm_member_onboarding_catalog", {"p_city_query": "Fixture"}, token,
+                            "Search onboarding catalog")
+    check(len(catalog["cities"]) == 1 and catalog["languages"], "Missing bounded catalog match")
+    basics = {**profile_body, "p_version": version, "p_gender": "male", "p_marital": "never_married",
+              "p_language": catalog["languages"][0]["id"], "p_city": catalog["cities"][0]["id"], "p_height": None}
+    next_version = response_json(REST, "/rpc/sm_save_member_onboarding_basics", basics, token, "Save onboarding basics")
+    privacy = {**profile_body, "p_version": next_version, "p_discoverable": False, "p_photo_visibility": "approved_requests",
+               "p_income_visible": False, "p_family_visible": False, "p_activity_visible": False}
+    next_version = response_json(REST, "/rpc/sm_set_member_draft_privacy", privacy, token, "Save draft privacy")
+    submit_path = "/rpc/sm_submit_member_profile"
+    submission = {**profile_body, "p_version": next_version}
+    check(request(REST, "/rpc/sm_submit_profile", profile_body, token)[0] in (401, 403, 404),
+          "Legacy submit bypass remained callable")
+    check(request(REST, submit_path, submission, token)[0] == 400, "Missing consent did not prevent submission")
+    for policy in initial["policies"]:
+        consent = {**profile_body, "p_policy": policy["policy_id"]}
+        check(request(REST, "/rpc/sm_accept_member_policy", consent, token)[0] in (200, 204), "Accept current policy")
+    persisted = response_json(REST, summary_path, profile_body, token, "Restore privacy and consent")
+    check(persisted["basics_complete"] and all(policy["accepted"] for policy in persisted["policies"])
+          and persisted["privacy"]["photo_visibility"] == "approved_requests", "Onboarding edits did not persist")
+    check(response_json(REST, submit_path, submission, token, "Submit profile") == next_version + 1,
+          "Submit did not advance profile version")
+    check(response_json(REST, submit_path, submission, token, "Retry submission") == next_version + 1,
+          "Submit retry did not return the original result")
+    outcome = response_json(REST, "/rpc/sm_member_review_outcome", {}, token, "Read member review outcome")
+    check(outcome["profile_id"] == profile and outcome["profile_status"] == "submitted", "Invalid member review state")
+    check(response_json(REST, "/rpc/sm_member_review_outcome", {}, other_token, "Read unrelated member review outcome") is None,
+          "Member saw an unrelated review outcome")
+
+
 def exercise():
     email = "member-" + secrets.token_hex(5) + "@example.test"
     password = secrets.token_urlsafe(24)
     signup = {"email": email, "password": password}
+    sign_up_verifier, sign_up_challenge = pkce_proof()
     redirect = "?" + urllib.parse.urlencode({"redirect_to": CALLBACK})
     check(request(AUTH, "/signup" + redirect, {**signup, "password": "short"})[0] >= 400,
           "Short password was accepted")
-    status, failure_body, _ = request(AUTH, "/signup" + redirect, signup)
+    status, failure_body, _ = request(AUTH, "/signup" + redirect, {**signup, **sign_up_challenge})
     if status != 200:
         code = json.loads(failure_body).get("error_code")
         known = {"unexpected_failure", "email_address_invalid", "email_address_not_authorized",
@@ -129,7 +174,12 @@ def exercise():
     check(request(AUTH, "/token?grant_type=password", signup)[0] in (400, 401, 403),
           "Unconfirmed member received a password session")
     confirmation = mail_link(email)
-    verify(confirmation)
+    codes = verify(confirmation).get("code", [])
+    check(len(codes) == 1, "Confirmation callback did not return a PKCE code")
+    confirmed = response_json(AUTH, "/token?grant_type=pkce",
+                              {"auth_code": codes[0], "code_verifier": sign_up_verifier}, None, "Confirmation PKCE exchange failed")
+    check(request(AUTH, "/logout?scope=local", {}, confirmed["access_token"])[0] == 204,
+          "Confirmation session was not revoked")
     status, body, _ = request(AUTH, "/token?grant_type=password", signup)
     check(status == 200, "Confirmed member could not sign in")
     first = json.loads(body)
@@ -175,9 +225,8 @@ def exercise():
     check(request(AUTH, "/token?grant_type=refresh_token", {"refresh_token": rotated["refresh_token"]})[0] in (400, 401, 403),
           "Logged-out refresh session remained valid")
 
-    verifier = secrets.token_urlsafe(48)
-    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
-    recovery = {"email": email, "code_challenge": challenge, "code_challenge_method": "s256"}
+    verifier, challenge = pkce_proof()
+    recovery = {"email": email, **challenge}
     check(request(AUTH, "/recover" + redirect, recovery)[0] == 200, "Recovery request failed")
     code = verify(mail_link(email, after=1)).get("code", [])
     check(len(code) == 1, "Recovery callback did not return a PKCE code")
@@ -195,6 +244,9 @@ def exercise():
     new_password = secrets.token_urlsafe(24)
     check(request(AUTH, "/user", {"password": new_password}, recovery_token, "PUT")[0] == 200,
           "Password replacement failed")
+    reauthenticated = response_json(AUTH, "/token?grant_type=password", {"email": email, "password": new_password},
+                                    None, "Sign in after password reset")
+    exercise_submission(reauthenticated["access_token"], other_access, recovery_token, profile, drafts[0]["profile_version"])
     check(request(AUTH, "/token?grant_type=password", signup)[0] in (400, 401, 403),
           "Old password still signed in")
     check(request(AUTH, "/token?grant_type=password", {**signup, "password": new_password})[0] == 200,
@@ -283,8 +335,10 @@ def main(android_fixture):
                IMAGES[2], environment=env)
         wait_for(lambda: request(AUTH, "/health")[0] == 200, "Disposable Auth did not start")
         for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
-                     "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql"):
+                     "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql",
+                     "20261217000300_member_submission.sql", "20261217000400_staff_review.sql"):
             sql(database, file=SUPABASE / "candidates" / name)
+        sql(database, file=SUPABASE / "test-fixtures" / "member_onboarding.sql")
         docker("run", "-d", "--pull=never", "--name", rest, "--network", project, "-p", "127.0.0.1:55436:3000",
                "-e", "PGRST_DB_URI", "-e", "PGRST_JWT_SECRET", "-e", "PGRST_DB_SCHEMAS=public",
                "-e", "PGRST_DB_ANON_ROLE=anon", IMAGES[3], environment=env)
@@ -298,7 +352,7 @@ def main(android_fixture):
                 pass
         else:
             exercise()
-            print("Confirmed signup, member entry, persisted draft creation and update, stale and cross-account denial, rotation, logout and PKCE recovery passed.")
+            print("Confirmed signup, guarded drafts, rotation, logout, PKCE recovery, consent, privacy and member review status passed.")
     finally:
         docker("rm", "-f", "-v", rest, auth, mail, database, check_result=False)
         docker("network", "rm", project, check_result=False)
