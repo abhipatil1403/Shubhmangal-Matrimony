@@ -20,6 +20,10 @@ The [forward candidate](../supabase/candidates/20261216000200_security_hardening
 
 For each integration slice, record the verified signature, the allowed actor and resource states, request and response fields, errors the app can act on, and pagination, concurrency or retry semantics where applicable. Include a negative access test and an isolated success test before enabling the corresponding client flow. Keep version conflicts and authorization failures explicit in the UI. Use stable client-generated request identifiers for retries where the verified RPC supports them.
 
-The Android session foundation implements the password and refresh grants and current-session logout. The isolated Auth harness validates email confirmation and recovery separately from the RPC stack. The next account slice must verify `sm_my_account` after confirmed sign-in and on restore before granting access to member navigation. Keep recovery credentials out of the regular session store and check server-side rejection of restricted and unconfirmed accounts.
+The Android session foundation implements the password and refresh grants and current-session logout. The isolated Auth harness validates email confirmation and recovery separately from the RPC stack.
+
+The additive [member-entry candidate](../supabase/candidates/20261217000100_member_entry.sql) defines `sm_member_entry()` for confirmed, active password-session members. It returns only the caller's account ID, display name and preferred locale, with zero rows when confirmation, account status or the authentication-method claim fails. Anonymous callers lack EXECUTE. The Android client must call this after sign-in and restore before opening member navigation. Keep recovery credentials out of the regular session store.
+
+This candidate adds a 25th public RPC, so the existing M02 preflight and verification must run first against their expected 24-RPC surface. Verify the new endpoint through actual GoTrue and PostgREST before rollout, and enforce the same session boundary on existing member operations before exposing them to the Android client.
 
 See the [Auth and Android session contract](AUTH.md) for local configuration and production gates.

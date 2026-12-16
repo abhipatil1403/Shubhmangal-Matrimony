@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added an isolated member-entry candidate and PostgreSQL tests for confirmed active password sessions, recovery and restricted account denial. Hosted deployment remains gated.
 - Recorded founder approval of M03.1 and the ecosystem continuation. Added the Android password-session and encrypted refresh-token foundation, session lifecycle tests and a disposable local Auth and Mailpit smoke harness.
 - Integrated the supplied dark welcome and wordmark, Discover masthead, fictional member portraits and pending-review illustration. Added a debug-only view for reviewing the three membership and assisted matchmaking images.
 - Aligned discovery cards across wrapped summaries, reserved the silk margin on compact or large-text welcome layouts, and stacked utilities at accessibility font scales.

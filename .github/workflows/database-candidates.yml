@@ -49,3 +49,5 @@ jobs:
           test "$before" = "$(db --csv -f supabase/candidates/verify-hardening.sql)"
           db -f supabase/candidates/20261216000200_security_hardening.sql
           "$RUNNER_TEMP/m02-venv/bin/python" supabase/tests/interaction_concurrency.py 55422
+          db -f supabase/candidates/20261217000100_member_entry.sql
+          db -f supabase/tests/member_entry.sql
