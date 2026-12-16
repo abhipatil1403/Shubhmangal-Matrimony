@@ -15,6 +15,8 @@
 - [x] Validate guarded discovery eligibility and stable pagination on native PostgreSQL. Verify the opt-in Android list and detail navigation before marking discovery complete.
 - [x] Verify guarded interest send, inbox and outbox, accept and decline, including simultaneous retries and a block winning the shared pair lock. Android wiring and device verification remain tracked separately.
 - [x] Verify the localized public enquiry form in Chromium, including consent and idempotent CRM persistence through the isolated gateway. Complete scoped staff access and production abuse controls before publishing.
+- [x] Verify persistent connection and message RPCs with accepted-only access, tied timestamp pagination and concurrent same-key sends. Complete Android chat and authenticated Realtime verification before claiming real-time delivery.
+- [x] Verify founder triage for private enquiries, current TOTP AAL2, audited detail reads and versioned close or do-not-contact transitions. Hosted provisioning remains a separate decision.
 - [ ] Validate private photos across the Android picker, trusted normalization, assigned reviewer moderation and member-visible review status. Document production cleanup, retention and the separate bucket configuration approval.
 - [ ] Review debug-only onboarding and discovery flows, including the photo picker and sample moderation states. Validate versioned consent and eligibility, private media handling and approved member APIs in their milestones.
 - [ ] Review debug-only interests, conversations and safety. Define approved contact grants, reporting and messaging delivery behavior before integration.

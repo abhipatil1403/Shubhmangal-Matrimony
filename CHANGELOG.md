@@ -9,6 +9,8 @@
 - Added guarded, paginated discovery for approved members. Native regressions covered both sides of eligibility, blocks, current consent and trusted primary-photo checks.
 - Connected Android discovery to guarded send, receive, accept and decline actions. Accepted interests persist a connection through the existing model.
 - Added a multilingual public enquiry page and isolated gateway. A consented submission persists one CRM lead even when identical requests arrive concurrently.
+- Added an AAL2 founder enquiry queue with audited detail reads and versioned close and do-not-contact decisions.
+- Connected Android to guarded persistent conversations. Native tests cover one conversation per accepted connection, same-key message retries and block-first denial.
 - Wired the opt-in Android member screens to isolated confirmation, password recovery, protected sessions and persistent profile drafts. Added versioned draft edits and isolated device smoke coverage.
 - Consolidated the hosted SMTP, Auth, M02 rollout and restore-readiness decisions into one founder action package.
 - Verified isolated email confirmation, account synchronisation and persistent self-created drafts through GoTrue and PostgREST, including denial of cross-account draft reads and edits.

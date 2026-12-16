@@ -14,8 +14,10 @@ import com.shubhmangalmatrimony.app.data.auth.InvalidEmailLink
 import com.shubhmangalmatrimony.app.data.auth.InvalidPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberAccessDenied
 import com.shubhmangalmatrimony.app.data.auth.MemberAccount
+import com.shubhmangalmatrimony.app.data.auth.MemberConnection
 import com.shubhmangalmatrimony.app.data.auth.MemberDraft
 import com.shubhmangalmatrimony.app.data.auth.MemberInterest
+import com.shubhmangalmatrimony.app.data.auth.MemberMessage
 import com.shubhmangalmatrimony.app.data.auth.MemberPolicy
 import com.shubhmangalmatrimony.app.data.auth.MemberPhoto
 import com.shubhmangalmatrimony.app.data.auth.MemberPhotoEncoding
@@ -24,6 +26,7 @@ import com.shubhmangalmatrimony.app.data.auth.MemberReviewOutcome
 import com.shubhmangalmatrimony.app.data.auth.MemberSession
 import com.shubhmangalmatrimony.app.data.auth.MemberSessions
 import com.shubhmangalmatrimony.app.data.auth.MemberSubmission
+import com.shubhmangalmatrimony.app.data.auth.MessageCursor
 import com.shubhmangalmatrimony.app.data.auth.OnboardingBasics
 import com.shubhmangalmatrimony.app.data.auth.OnboardingCatalog
 import com.shubhmangalmatrimony.app.data.auth.SupabasePasswordSessions
@@ -40,7 +43,7 @@ import java.util.UUID
 
 internal enum class MemberPage {
     Restore, Welcome, SignIn, SignUp, Recover, ConfirmLink, RecoveryLink, NewPassword, Restricted, Drafts, EditDraft,
-    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover, Interests,
+    Setup, SetupBasics, SetupPrivacy, SetupPolicy, SetupPhotos, Discover, Interests, Connections, Conversation,
 }
 
 internal data class MemberUiState(
@@ -61,6 +64,12 @@ internal data class MemberUiState(
     val discoverProfiles: List<DiscoveryProfile> = emptyList(),
     val discoverCursor: UUID? = null,
     val interests: List<MemberInterest> = emptyList(),
+    val connections: List<MemberConnection> = emptyList(),
+    val contact: MemberConnection? = null,
+    val conversationId: UUID? = null,
+    val messages: List<MemberMessage> = emptyList(),
+    val messageCursor: MessageCursor? = null,
+    val lastSentMessage: UUID? = null,
 )
 
 internal class MemberViewModel(
@@ -74,6 +83,7 @@ internal class MemberViewModel(
     val photosAvailable = api.photosAvailable
     private var pendingPhoto: PendingPhoto? = null
     private val interestRequests = mutableMapOf<UUID, UUID>()
+    private var pendingMessage: PendingMessage? = null
 
     init { restore() }
 
@@ -221,6 +231,59 @@ internal class MemberViewModel(
         }
     }
 
+    fun openConnections() {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (!photosAvailable || current.page !in setOf(MemberPage.Drafts, MemberPage.Connections, MemberPage.Conversation)) return
+        submit(current.page) {
+            pendingMessage = null
+            current.copy(page = MemberPage.Connections, connections = api.connections(requireMemberToken(), profile.profileId),
+                contact = null, conversationId = null, messages = emptyList(), messageCursor = null, message = null)
+        }
+    }
+
+    fun openConversation(connection: MemberConnection) {
+        val current = state.value
+        val profile = current.outcome?.takeIf { it.status == "active" } ?: return
+        if (connection !in current.connections) return
+        submit(MemberPage.Connections) {
+            val token = requireMemberToken()
+            val conversation = api.openConversation(token, profile.profileId, connection.id)
+            val results = api.messages(token, profile.profileId, conversation, null)
+            current.copy(page = MemberPage.Conversation, contact = connection, conversationId = conversation,
+                messages = results.messages, messageCursor = results.cursor, lastSentMessage = null, message = null)
+        }
+    }
+
+    fun refreshMessages(older: Boolean = false) {
+        val current = state.value
+        val profile = current.outcome?.profileId ?: return
+        val conversation = current.conversationId ?: return
+        val cursor = if (older) current.messageCursor ?: return else null
+        submit(MemberPage.Conversation) {
+            val results = api.messages(requireMemberToken(), profile, conversation, cursor)
+            current.copy(messages = if (older) (current.messages + results.messages).distinctBy { it.id } else results.messages,
+                messageCursor = results.cursor, message = null)
+        }
+    }
+
+    fun sendMessage(value: String) {
+        val current = state.value
+        val profile = current.outcome?.profileId ?: return
+        val conversation = current.conversationId ?: return
+        val body = value.trim()
+        if (body.isEmpty() || body.codePointCount(0, body.length) > 4_000) return
+        submit(MemberPage.Conversation) {
+            val token = requireMemberToken()
+            val pending = pendingMessage?.takeIf { it.conversation == conversation && it.body == body }
+                ?: PendingMessage(conversation, UUID.randomUUID(), body)
+            pendingMessage = pending
+            val sent = api.sendMessage(token, profile, conversation, pending.requestId, body)
+            pendingMessage = null
+            current.copy(messages = (listOf(sent) + current.messages).distinctBy { it.id }, lastSentMessage = sent.id, message = null)
+        }
+    }
+
     fun openSetup() {
         val current = state.value
         val draft = current.editing ?: return
@@ -354,6 +417,7 @@ internal class MemberViewModel(
         submit(page) {
             clearPendingPhoto()
             interestRequests.clear()
+            pendingMessage = null
             try {
                 sessions.signOut()
                 MemberUiState(page = MemberPage.Welcome)
@@ -374,6 +438,7 @@ internal class MemberViewModel(
                 } catch (_: MemberAccessDenied) {
                     clearPendingPhoto()
                     interestRequests.clear()
+                    pendingMessage = null
                     try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                     MemberUiState(page = MemberPage.Restricted)
                 } catch (_: InvalidEmailLink) {
@@ -382,6 +447,7 @@ internal class MemberViewModel(
                     previous.copy(busy = false, message = R.string.member_photo_invalid)
                 } catch (failure: BackendFailure) {
                     val interestAction = page == MemberPage.Discover || page == MemberPage.Interests
+                    val conversationAction = page == MemberPage.Connections || page == MemberPage.Conversation
                     val message = when {
                         failure.reason == "email_not_confirmed" -> R.string.member_confirm_first
                         failure.reason == "invalid_credentials" -> R.string.member_bad_credentials
@@ -389,13 +455,21 @@ internal class MemberViewModel(
                         failure.reason == "same_password" -> R.string.member_same_password
                         failure.reason == "40001" && interestAction -> R.string.member_interest_changed
                         failure.reason == "42501" && interestAction -> R.string.member_interest_unavailable
+                        failure.reason == "40001" && conversationAction -> R.string.member_message_conflict
+                        failure.reason == "42501" && conversationAction -> R.string.member_conversation_unavailable
                         failure.reason in setOf("40001", "23505") -> R.string.member_edit_conflict
                         failure.reason == "55000" && page == MemberPage.SetupPhotos -> R.string.member_photo_unavailable
                         failure.reason == "55000" -> R.string.member_policy_unavailable
                         failure.status == 429 -> R.string.member_wait_retry
                         else -> R.string.member_retry
                     }
-                    if (interestAction && failure.reason == "42501") {
+                    if (conversationAction && failure.reason == "42501") {
+                        pendingMessage = null
+                        previous.copy(page = MemberPage.Connections, busy = false, message = message, connections = emptyList(),
+                            contact = null, conversationId = null, messages = emptyList(), messageCursor = null)
+                    } else if (conversationAction && failure.reason == "40001") {
+                        previous.copy(busy = false, message = message)
+                    } else if (interestAction && failure.reason == "42501") {
                         previous.copy(busy = false, message = message, interests = emptyList(),
                             discoverProfiles = emptyList(), discoverCursor = null)
                     } else if (interestAction && failure.reason == "40001") {
@@ -407,6 +481,7 @@ internal class MemberViewModel(
                     } else if (failure.status in setOf(401, 403) && previous.account != null) {
                         clearPendingPhoto()
                         interestRequests.clear()
+                        pendingMessage = null
                         try { sessions.signOut() } catch (_: IOException) { /* Local session is cleared in finally. */ }
                         MemberUiState(page = MemberPage.SignIn, message = R.string.member_session_ended)
                     } else previous.copy(busy = false, message = message, canRetryUpload = pendingPhoto != null)
@@ -442,10 +517,11 @@ internal class MemberViewModel(
     }
 
     private data class PendingPhoto(val slot: Int, val requestId: UUID, val jpeg: ByteArray)
+    private data class PendingMessage(val conversation: UUID, val requestId: UUID, val body: String)
 
     private companion object {
         val MEMBER_PAGES = setOf(MemberPage.Drafts, MemberPage.EditDraft, MemberPage.Setup,
             MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos,
-            MemberPage.Discover, MemberPage.Interests)
+            MemberPage.Discover, MemberPage.Interests, MemberPage.Connections, MemberPage.Conversation)
     }
 }

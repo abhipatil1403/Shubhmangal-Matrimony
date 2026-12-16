@@ -39,7 +39,7 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
     val state by model.state.collectAsStateWithLifecycle()
     val goBack = {
         model.navigate(when (state.page) {
-            MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover, MemberPage.Interests -> MemberPage.Drafts
+            MemberPage.EditDraft, MemberPage.Setup, MemberPage.Discover, MemberPage.Interests, MemberPage.Connections -> MemberPage.Drafts
             MemberPage.SetupBasics, MemberPage.SetupPrivacy, MemberPage.SetupPolicy, MemberPage.SetupPhotos -> MemberPage.Setup
             MemberPage.SignUp, MemberPage.Recover, MemberPage.ConfirmLink,
             MemberPage.RecoveryLink, MemberPage.NewPassword -> MemberPage.SignIn
@@ -47,10 +47,16 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
         })
     }
     BackHandler(state.busy || state.page !in setOf(MemberPage.Welcome, MemberPage.Drafts, MemberPage.Restore)) {
-        if (!state.busy) goBack()
+        if (!state.busy) {
+            if (state.page == MemberPage.Conversation) model.openConnections() else goBack()
+        }
     }
     if (state.page == MemberPage.Welcome) {
         WelcomeScreen(theme, onThemeSelected, { model.navigate(MemberPage.SignUp) }, { model.navigate(MemberPage.SignIn) })
+        return
+    }
+    if (state.page == MemberPage.Conversation) {
+        Conversation(state, model)
         return
     }
 
@@ -91,6 +97,7 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                                 PrimaryAction(stringResource(R.string.member_discover), { model.discover() },
                                     Modifier.fillMaxWidth(), loading = state.busy)
                                 SecondaryAction(stringResource(R.string.member_interests), model::openInterests, Modifier.fillMaxWidth())
+                                SecondaryAction(stringResource(R.string.member_connections), model::openConnections, Modifier.fillMaxWidth())
                             }
                         }
                         "correction_required" -> {
@@ -134,7 +141,8 @@ internal fun MemberJourney(model: MemberViewModel, theme: ThemeMode, onThemeSele
                 MemberPage.SetupPhotos -> PhotoSetup(state, model)
                 MemberPage.Discover -> DiscoverProfiles(state, model)
                 MemberPage.Interests -> Interests(state, model)
-                MemberPage.Welcome -> Unit
+                MemberPage.Connections -> Connections(state, model)
+                MemberPage.Welcome, MemberPage.Conversation -> Unit
             }
         }
     }

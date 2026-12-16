@@ -242,7 +242,7 @@ def submit_profile(device, photo_file=None):
 
 
 def upload_fixture_photo(device, photo_file):
-    device.tap_node(device.scroll_to("Private photos"))
+    device.tap_node(device.scroll_to("Profile photos"))
     device.picker_fixture(photo_file)
     device.picker_image()
     device.node("Primary photo")

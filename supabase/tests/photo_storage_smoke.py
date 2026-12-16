@@ -276,7 +276,8 @@ def main(keep, worker):
         for name in ("20261216000100_clean_install.sql", "20261216000200_security_hardening.sql",
                      "20261217000100_member_entry.sql", "20261217000200_member_drafts.sql", "20261217000300_member_submission.sql",
                      "20261217000400_staff_review.sql", "20261217000500_private_member_photos.sql",
-                     "20261217000700_member_discovery.sql", "20261217000900_member_interests.sql"):
+                     "20261217000700_member_discovery.sql", "20261217000900_member_interests.sql",
+                     "20261217001100_member_conversations.sql"):
             smoke.sql(database, file=smoke.SUPABASE / "candidates" / name)
         if keep or worker:
             smoke.sql(database, file=smoke.SUPABASE / "test-fixtures/member_onboarding.sql")

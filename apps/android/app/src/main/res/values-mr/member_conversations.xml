@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_connections">जोडलेले सदस्य</string>
+    <string name="member_connections_empty">अजून जोडलेले सदस्य नाहीत</string>
+    <string name="member_connections_empty_detail">स्वीकारलेल्या स्वारस्य विनंत्या येथे दिसतील.</string>
+    <string name="member_connections_refresh">जोडलेल्या सदस्यांची यादी पुन्हा लोड करा</string>
+    <string name="member_conversation_open">संवाद उघडा</string>
+    <string name="member_conversation_start">संवाद सुरू करा</string>
+    <string name="member_conversation_empty">अजून संदेश नाहीत</string>
+    <string name="member_messages_refresh">संदेश पुन्हा लोड करा</string>
+    <string name="member_messages_older">जुने संदेश दाखवा</string>
+    <string name="member_message_body">संदेश लिहा</string>
+    <string name="member_message_send">संदेश पाठवा</string>
+    <string name="member_message_conflict">हा संदेश आधीच बदलला आहे. पुन्हा प्रयत्न करण्यापूर्वी संवाद पुन्हा लोड करा.</string>
+    <string name="member_conversation_unavailable">ही जोडणी किंवा हा संवाद उपलब्ध नाही.</string>
+</resources>

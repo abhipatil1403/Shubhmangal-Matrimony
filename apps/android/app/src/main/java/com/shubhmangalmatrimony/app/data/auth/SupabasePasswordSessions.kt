@@ -183,6 +183,29 @@ internal class SupabasePasswordSessions private constructor(
         rpc("sm_respond_member_interest", token, body)
     }
 
+    fun connections(token: String, profile: UUID): List<MemberConnection> = decode {
+        val rows = JSONArray(rpc("sm_member_connections", token, JSONObject().put("p_profile", profile.toString())))
+        List(rows.length()) { MemberConnection(rows.getJSONObject(it)) }
+    }
+
+    fun openConversation(token: String, profile: UUID, connection: UUID): UUID = decode {
+        val data = JSONObject().put("p_profile", profile.toString()).put("p_connection", connection.toString())
+        UUID.fromString(JSONObject(rpc("sm_open_member_conversation", token, data)).getString("conversation_id"))
+    }
+
+    fun messages(token: String, profile: UUID, conversation: UUID, cursor: MessageCursor?): MessagePage = decode {
+        val data = JSONObject().put("p_profile", profile.toString()).put("p_conversation", conversation.toString())
+            .put("p_before_at", cursor?.createdAt?.toString() ?: JSONObject.NULL)
+            .put("p_before_id", cursor?.messageId?.toString() ?: JSONObject.NULL)
+        MessagePage(JSONObject(rpc("sm_member_messages", token, data)))
+    }
+
+    fun sendMessage(token: String, profile: UUID, conversation: UUID, request: UUID, body: String): MemberMessage = decode {
+        val data = JSONObject().put("p_profile", profile.toString()).put("p_conversation", conversation.toString())
+            .put("p_request", request.toString()).put("p_body", body)
+        MemberMessage(JSONObject(rpc("sm_send_member_message", token, data)))
+    }
+
     fun photos(token: String, profile: UUID): List<MemberPhoto> = decode {
         val rows = JSONArray(rpc("sm_member_photos", token, JSONObject().put("p_profile", profile.toString())))
         List(rows.length()) { MemberPhoto(rows.getJSONObject(it)) }

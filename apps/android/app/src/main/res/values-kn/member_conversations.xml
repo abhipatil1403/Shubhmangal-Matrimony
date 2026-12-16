@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_connections">ಸಂಪರ್ಕಗಳು</string>
+    <string name="member_connections_empty">ಇನ್ನೂ ಯಾವುದೇ ಸಂಪರ್ಕಗಳಿಲ್ಲ</string>
+    <string name="member_connections_empty_detail">ಒಪ್ಪಿಕೊಂಡ ಆಸಕ್ತಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="member_connections_refresh">ಸಂಪರ್ಕಗಳ ಪಟ್ಟಿಯನ್ನು ನವೀಕರಿಸಿ</string>
+    <string name="member_conversation_open">ಸಂಭಾಷಣೆಯನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="member_conversation_start">ಸಂಭಾಷಣೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ</string>
+    <string name="member_conversation_empty">ಇನ್ನೂ ಸಂದೇಶಗಳಿಲ್ಲ</string>
+    <string name="member_messages_refresh">ಸಂದೇಶಗಳನ್ನು ನವೀಕರಿಸಿ</string>
+    <string name="member_messages_older">ಹಳೆಯ ಸಂದೇಶಗಳನ್ನು ತೋರಿಸಿ</string>
+    <string name="member_message_body">ಸಂದೇಶ ಬರೆಯಿರಿ</string>
+    <string name="member_message_send">ಸಂದೇಶ ಕಳುಹಿಸಿ</string>
+    <string name="member_message_conflict">ಈ ಸಂದೇಶ ಈಗಾಗಲೇ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ಸಂಭಾಷಣೆಯನ್ನು ನವೀಕರಿಸಿ.</string>
+    <string name="member_conversation_unavailable">ಈ ಸಂಪರ್ಕ ಅಥವಾ ಸಂಭಾಷಣೆ ಲಭ್ಯವಿಲ್ಲ.</string>
+</resources>

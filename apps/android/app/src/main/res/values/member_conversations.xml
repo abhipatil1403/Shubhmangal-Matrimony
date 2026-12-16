@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="member_connections">Connections</string>
+    <string name="member_connections_empty">No connections yet</string>
+    <string name="member_connections_empty_detail">Accepted interests appear here.</string>
+    <string name="member_connections_refresh">Refresh connections</string>
+    <string name="member_conversation_open">Open conversation</string>
+    <string name="member_conversation_start">Start a conversation</string>
+    <string name="member_conversation_empty">No messages yet</string>
+    <string name="member_messages_refresh">Refresh messages</string>
+    <string name="member_messages_older">Show older messages</string>
+    <string name="member_message_body">Write a message</string>
+    <string name="member_message_send">Send message</string>
+    <string name="member_message_conflict">This message has already changed. Refresh the conversation before retrying.</string>
+    <string name="member_conversation_unavailable">This connection or conversation is unavailable.</string>
+</resources>
